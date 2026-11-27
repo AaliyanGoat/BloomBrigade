@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,7 +21,14 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private MockAdPanel mockAd;
     [SerializeField] private float resultDelay = 1f;
     [SerializeField] private float slideTime = 0.35f;
+    [SerializeField] private float starPopTime = 0.25f;
     [SerializeField] private float hiddenOffsetY = -1400f;
+    [SerializeField] private TextMeshProUGUI newBestText;   // "NEW BEST!" tag, hidden unless a record was beaten
+    [SerializeField] private UIConfetti confetti;
+    [SerializeField] private RewardCards rewardCards;       // pick-one-of-three after a win
+    [SerializeField] private float countUpTime = 0.8f;
+
+    private int shownHoney;   // honey number while it counts up
 
     private Vector2 shownPosition;
 
@@ -61,16 +68,25 @@ public class ResultPanel : MonoBehaviour
 
     private IEnumerator ShowAfterDelay(bool won)
     {
-        yield return new WaitForSeconds(resultDelay);
+        yield return new WaitForSecondsRealtime(resultDelay);   // real time: the finish camera runs in slow motion
 
         GameManager game = GameManager.Instance;
+        // A win first shows the reward cards; the result screen waits until one is picked.
+        if (won && rewardCards != null) yield return rewardCards.Play(game.Level.levelNumber);
         titleText.text = won ? "Nest destroyed!" : "Hive destroyed!";
-        for (int i = 0; i < stars.Length; i++) stars[i].color = i < game.StarsEarned ? starOn : starOff;
+        for (int i = 0; i < stars.Length; i++)
+        {
+            stars[i].color = i < game.StarsEarned ? starOn : starOff;
+            stars[i].rectTransform.localScale = i < game.StarsEarned ? Vector3.zero : Vector3.one;   // earned stars pop in later
+        }
+        shownHoney = 0;
         RefreshDetails();
+        if (newBestText != null) newBestText.gameObject.SetActive(false);
         nextButton.gameObject.SetActive(won && game.HasNextLevel);
         adButton.gameObject.SetActive(game.HoneyEarned > 0);
         adButton.interactable = true;
         if (won) FeedbackManager.Instance.Win(); else FeedbackManager.Instance.Lose();
+        if (won && confetti != null) confetti.Burst();
 
         panel.gameObject.SetActive(true);
         Vector2 hidden = shownPosition + Vector2.up * hiddenOffsetY;
@@ -81,6 +97,44 @@ public class ResultPanel : MonoBehaviour
             yield return null;
         }
         panel.anchoredPosition = shownPosition;
+
+        // Earned stars pop in one after another: 0 -> 1.3 -> 1, with a tick sound each.
+        for (int i = 0; i < game.StarsEarned && i < stars.Length; i++)
+        {
+            for (float t = 0f; t < starPopTime; t += Time.unscaledDeltaTime)
+            {
+                float p = t / starPopTime;
+                float s = p < 0.6f ? Mathf.Lerp(0f, 1.3f, p / 0.6f) : Mathf.Lerp(1.3f, 1f, (p - 0.6f) / 0.4f);
+                stars[i].rectTransform.localScale = Vector3.one * s;
+                yield return null;
+            }
+            stars[i].rectTransform.localScale = Vector3.one;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayClick();
+        }
+
+        // Honey counts up from 0 to what was earned.
+        int earned = game.HoneyEarned;
+        for (float t = 0f; t < countUpTime && earned > 0; t += Time.unscaledDeltaTime)
+        {
+            shownHoney = Mathf.RoundToInt(earned * (t / countUpTime));
+            RefreshDetails();
+            yield return null;
+        }
+        shownHoney = -1;   // -1 = show the real numbers
+        RefreshDetails();
+
+        // A new record: the tag pops in and keeps gently pulsing.
+        if (won && game.NewBest && newBestText != null)
+        {
+            newBestText.gameObject.SetActive(true);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayReward();
+            for (float t = 0f; ; t += Time.unscaledDeltaTime)
+            {
+                float pop = Mathf.Min(1f, t / 0.2f);
+                newBestText.rectTransform.localScale = Vector3.one * pop * (1f + 0.08f * Mathf.Sin(t * 6f));
+                yield return null;
+            }
+        }
     }
 
     // Time, honey this run (x2 after the ad) and the bank total.
@@ -89,7 +143,10 @@ public class ResultPanel : MonoBehaviour
         GameManager game = GameManager.Instance;
         int earned = game.AdRewardClaimed ? game.HoneyEarned * 2 : game.HoneyEarned;
         string bonus = game.AdRewardClaimed ? "  (x2!)" : "";
-        detailText.text = $"Time {HudController.FormatTime(game.ElapsedTime)}\nHoney earned {earned}{bonus}\nHoney total {PlayerStats.Honey}";
+        // While counting up, the total also counts up so the two numbers move together.
+        int total = PlayerStats.Honey;
+        if (shownHoney >= 0) { total = total - earned + shownHoney; earned = shownHoney; }
+        detailText.text = $"Time {HudController.FormatTime(game.ElapsedTime)}\nHoney earned {earned}{bonus}\nHoney total {total}";
     }
 
     // The ad ran to the end: pay the reward once and grey out the button.
@@ -97,6 +154,7 @@ public class ResultPanel : MonoBehaviour
     {
         GameManager.Instance.ClaimAdReward();
         adButton.interactable = false;
+        shownHoney = -1;
         if (AudioManager.Instance != null) AudioManager.Instance.PlayReward();
         RefreshDetails();
     }

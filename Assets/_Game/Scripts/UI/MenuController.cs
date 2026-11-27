@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +22,10 @@ public class MenuController : MonoBehaviour
 
     [SerializeField] private float splashTime = 1.6f;
 
+    [SerializeField] private float quitConfirmTime = 3f;
+
     private static bool splashShown;   // the splash plays once per launch, not on every return
+    private float quitConfirmUntil;
 
     // Wire buttons and choose the first screen.
     private void Start()
@@ -30,8 +33,13 @@ public class MenuController : MonoBehaviour
         playButton.onClick.AddListener(() => Show(levelSelect));
         shopButton.onClick.AddListener(() => Show(shop));
         settingsButton.onClick.AddListener(() => Show(settings));
-        quitButton.onClick.AddListener(Application.Quit);
+        quitButton.onClick.AddListener(OnQuitPressed);
         foreach (Button back in backButtons) back.onClick.AddListener(() => Show(mainMenu));
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMenuMusic();   // menus have their own calmer track
+            AudioManager.Instance.SetAmbience(true);
+        }
 
         if (SceneLoader.OpenShopOnMenu)
         {
@@ -55,6 +63,27 @@ public class MenuController : MonoBehaviour
         Show(splash);
         yield return new WaitForSeconds(splashTime);
         Show(mainMenu);
+    }
+
+    // Quit asks once: the first tap changes the label, a second tap within quitConfirmTime quits.
+    private void OnQuitPressed()
+    {
+        if (Time.unscaledTime < quitConfirmUntil)
+        {
+            Application.Quit();
+            return;
+        }
+        quitConfirmUntil = Time.unscaledTime + quitConfirmTime;
+        StartCoroutine(QuitLabel());
+    }
+
+    private IEnumerator QuitLabel()
+    {
+        var label = quitButton.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+        string normal = label.text;
+        label.text = "Tap again to quit";
+        yield return new WaitForSecondsRealtime(quitConfirmTime);
+        label.text = normal;
     }
 
     // Turn on one screen and turn the others off.

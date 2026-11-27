@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Pool;
 
 // One place that turns game moments into feedback (section 7.1): sounds, particles, number pops and shake.
@@ -13,12 +13,14 @@ public class FeedbackManager : MonoBehaviour
     [SerializeField] private ParticleSystem puffParticles;   // world-space system, we Emit at a point
     [SerializeField] private FloatingText floatingTextPrefab;
     [SerializeField] private Transform floatingTextContainer;
+    [SerializeField] private ParticleFX fx;                  // muzzle, kill pop, shock ring, petals
 
     [Header("Tuning")]
     [SerializeField] private int puffCount = 8;
     [SerializeField] private float popHeight = 1.2f;          // number pops start above the action
     [SerializeField] private Color bonusColor = Color.yellow;
     [SerializeField] private Color honeyColor = new Color(1f, 0.65f, 0f);
+    [SerializeField] private Color queenColor = new Color(0.85f, 0.45f, 1f);
     [SerializeField] private float firePitchJitter = 0.15f;
 
     [Header("Sound clips (empty slots are fine)")]
@@ -31,6 +33,7 @@ public class FeedbackManager : MonoBehaviour
     [SerializeField] private AudioClip boom;
     [SerializeField] private AudioClip winJingle;
     [SerializeField] private AudioClip loseJingle;
+    [SerializeField] private AudioClip queenReady;
 
     private ObjectPool<FloatingText> textPool;
     private Quaternion textFacing;
@@ -47,8 +50,29 @@ public class FeedbackManager : MonoBehaviour
         textFacing = cameraShake.transform.rotation;   // texts face the camera
     }
 
-    // Bee leaves the cannon: soft pop at a slightly random pitch.
-    public void BeeFired() => sfx.Play(beeFire, firePitchJitter);
+    // Bee leaves the cannon: soft pop at a slightly random pitch and a small glow at the muzzle.
+    public void BeeFired(Vector3 muzzle)
+    {
+        sfx.Play(beeFire, firePitchJitter);
+        fx.Muzzle(muzzle);
+    }
+
+    // A wasp was killed: spinning star pop.
+    public void WaspKilled(Vector3 position) => fx.Kill(position);
+
+    // March levels: a grass hedge was cut down.
+    public void HedgeCut(Vector3 position, Color leafColor)
+    {
+        fx.Petals(position, leafColor);
+        fx.Petals(position + Vector3.right * 2f, leafColor);
+        fx.Petals(position + Vector3.left * 2f, leafColor);
+        cameraShake.Shake(0.2f, 0.12f);
+        sfx.Play(flowerClose);
+        PopText(position, "Cut!", bonusColor);
+    }
+
+    // The Queen knocked out a wasp: shock ring.
+    public void QueenShock(Vector3 position) => fx.Shock(position);
 
     // Bees multiplied: "+N" number pop and a bright pop sound.
     public void FlowerBonus(Vector3 position, int bonus)
@@ -76,6 +100,68 @@ public class FeedbackManager : MonoBehaviour
     {
         cameraShake.Shake();
         sfx.Play(boom);
+    }
+
+    // Queen Bee leaves the cannon: small shake and a big pop.
+    public void QueenLaunched(Vector3 position)
+    {
+        cameraShake.Shake(0.25f, 0.15f);
+        sfx.Play(flowerOpen);
+        PopText(position, "QUEEN!", queenColor);
+    }
+
+    // A special bee left the cannon: its name pops up in its colour.
+    public void SpecialBeeFired(Vector3 muzzle, BeeKind kind)
+    {
+        bool armored = kind == BeeKind.Armored;
+        PopText(muzzle, armored ? "ARMORED!" : "BOMBER!", armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor);
+    }
+
+    // Bomber Bee exploded: shock ring, kill pops, a thump and a small shake.
+    public void BomberBlast(Vector3 position)
+    {
+        fx.Shock(position);
+        fx.Kill(position);
+        sfx.Play(boom, firePitchJitter);
+        cameraShake.Shake(0.12f, 0.08f);
+    }
+
+    // The first Elite wasp of the run: warning banner and a thump.
+    public void EliteWasp()
+    {
+        sfx.Play(boom);
+        cameraShake.Shake(0.15f, 0.08f);
+        if (Banner != null) Banner.ShowMessage("ELITE WASPS!", "Red armour - 6 hits each. Send the Queen or a Bomber Bee!", true);
+    }
+
+    // A Lucky Bloom bonus flower appeared.
+    public void LuckyBloom(Vector3 position, int value, bool announce)
+    {
+        PopText(position, $"LUCKY x{value}!", honeyColor);
+        fx.Petals(position, new Color(1f, 0.8f, 0.15f));
+        sfx.Play(queenReady);
+        // The title font draws "x" like "h", so the multiplier goes in the second line.
+        if (announce && Banner != null) Banner.ShowMessage("LUCKY BLOOM!", $"x{value} bees - shoot through the golden flower, quick!");
+    }
+
+    // A big wave arrives: shake, boom and a warning banner.
+    public void BigWave()
+    {
+        cameraShake.Shake(0.35f, 0.2f);
+        sfx.Play(boom);
+        if (Banner != null) Banner.ShowMessage("BIG WAVE!", "A swarm is coming - golden Lucky Blooms are here to help!", true);
+    }
+
+    public BannerUI Banner { get; set; }   // set by BannerUI so prefabs can reach it
+
+    // The Queen meter just filled up.
+    public void QueenReady() => sfx.Play(queenReady);
+
+    // Queen Bee re-bloomed a flower.
+    public void Rebloomed(Vector3 position)
+    {
+        PopText(position, "Re-bloom!", queenColor);
+        fx.Petals(position, new Color(1f, 0.55f, 0.85f));
     }
 
     public void Win() => sfx.Play(winJingle);
