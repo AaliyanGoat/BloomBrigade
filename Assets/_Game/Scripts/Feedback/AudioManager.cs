@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Audio;
 
 // Music and menu sounds, and the volume settings. Lives across scenes (DontDestroyOnLoad).
@@ -10,7 +10,15 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioMixer mixer;
     [SerializeField] private AudioSource musicSource;   // output: Music group
     [SerializeField] private AudioSource uiSource;      // output: SFX group
-    [SerializeField] private AudioClip music;
+    [SerializeField] private AudioSource ambienceSource; // output: Music group, so the music slider sets it too
+    [SerializeField] private AudioClip ambience;         // birdsong loop under the music
+    [SerializeField] private float ambienceVolume = 0.35f;
+    [SerializeField] private AudioClip music;            // normal level music
+    [SerializeField] private AudioClip menuMusic;        // calmer track for the menus
+    [SerializeField] private float musicFadeTime = 0.6f;
+
+    private Coroutine musicFade;
+    private Coroutine ambienceFade;
     [SerializeField] private AudioClip click;
     [SerializeField] private AudioClip buy;
     [SerializeField] private AudioClip error;
@@ -25,9 +33,33 @@ public class AudioManager : MonoBehaviour
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        musicSource.clip = music;
+        musicSource.clip = menuMusic != null ? menuMusic : music;   // the game always starts in the menu
         musicSource.loop = true;
         musicSource.Play();
+        if (ambienceSource != null && ambience != null)
+        {
+            ambienceSource.clip = ambience;
+            ambienceSource.loop = true;
+            ambienceSource.volume = ambienceVolume;
+            ambienceSource.Play();
+        }
+    }
+
+    // Birdsong on or off (off on the night boss levels). Fades so it never cuts hard.
+    public void SetAmbience(bool on)
+    {
+        if (ambienceSource == null) return;
+        if (ambienceFade != null) StopCoroutine(ambienceFade);
+        ambienceFade = StartCoroutine(FadeAmbience(on ? ambienceVolume : 0f));
+    }
+
+    private System.Collections.IEnumerator FadeAmbience(float target)
+    {
+        while (!Mathf.Approximately(ambienceSource.volume, target))
+        {
+            ambienceSource.volume = Mathf.MoveTowards(ambienceSource.volume, target, Time.unscaledDeltaTime * 0.5f);
+            yield return null;
+        }
     }
 
     // Apply the saved volumes (the mixer can only be set after Awake).
@@ -37,7 +69,7 @@ public class AudioManager : MonoBehaviour
         SetSfxVolume(SaveSystem.Data.sfxVolume, false);
     }
 
-    // Slider value 0..1 → decibels. 0 becomes -80 dB (silent); 1 becomes 0 dB (full).
+    // Slider value 0..1 -> decibels. 0 becomes -80 dB (silent); 1 becomes 0 dB (full).
     private static float ToDecibels(float value) => value <= 0.0001f ? -80f : Mathf.Log10(value) * 20f;
 
     public void SetMusicVolume(float value, bool save = true)
@@ -52,6 +84,36 @@ public class AudioManager : MonoBehaviour
         mixer.SetFloat(SfxParam, ToDecibels(value));
         SaveSystem.Data.sfxVolume = value;
         if (save) SaveSystem.Save();
+    }
+
+    // Switch the background music. null = the normal game music. Same clip = keep playing (no restart).
+    public void PlayMusic(AudioClip clip)
+    {
+        AudioClip wanted = clip != null ? clip : music;
+        if (musicSource.clip == wanted && musicSource.isPlaying) return;
+        if (musicFade != null) StopCoroutine(musicFade);
+        musicFade = StartCoroutine(CrossFade(wanted));
+    }
+
+    public void PlayMenuMusic() => PlayMusic(menuMusic != null ? menuMusic : music);
+
+    // Old track fades out, new track starts and fades in (real time, so pause does not stop it).
+    private System.Collections.IEnumerator CrossFade(AudioClip next)
+    {
+        float start = musicSource.volume;
+        for (float t = 0f; t < musicFadeTime && musicSource.isPlaying; t += Time.unscaledDeltaTime)
+        {
+            musicSource.volume = Mathf.Lerp(start, 0f, t / musicFadeTime);
+            yield return null;
+        }
+        musicSource.clip = next;
+        musicSource.Play();
+        for (float t = 0f; t < musicFadeTime; t += Time.unscaledDeltaTime)
+        {
+            musicSource.volume = Mathf.Lerp(0f, 1f, t / musicFadeTime);
+            yield return null;
+        }
+        musicSource.volume = 1f;
     }
 
     public void PlayClick() => Play(click);
