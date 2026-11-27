@@ -9,6 +9,10 @@ public static class PointerInput
     public static bool PressedThisFrame =>
         Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
 
+    // True on the frame the finger / mouse button is let go (launches the Queen Bee).
+    public static bool ReleasedThisFrame =>
+        Pointer.current != null && Pointer.current.press.wasReleasedThisFrame;
+
     // True every frame the finger / mouse button is held.
     public static bool IsHeld =>
         Pointer.current != null && Pointer.current.press.isPressed;

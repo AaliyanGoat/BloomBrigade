@@ -18,13 +18,37 @@ MonoBehaviour:
   maxX: 3.5
   maxTilt: 10
   tiltSmoothing: 12
+  keyboardSlideSpeed: 9
   fireRate: 4
   beeSpeed: 6
   beeDamage: 1
-  maxActiveBees: 400
+  maxActiveBees: 500
   poolPrewarm: 200
   beeDespawnZ: 41
+  beeSeekAhead: 6
+  beeSeekWidth: 2.2
+  beeSteerStrength: 2
+  beeMaxSideSpeed: 2.2
+  beeRetargetTime: 0.2
+  beeNestHomingDistance: 14
+  beeNestHomingSpeed: 4
   waspDespawnZ: -2
+  boosterBees: 40
+  queenSpeed: 3.5
+  queenHealth: 12
+  queenNestDamage: 20
+  extraWaspsPerUpgrade: 0.02
+  speedPerUpgrade: 0.008
+  upgradesPerExtraHealth: 30
+  rampInterval: 25
+  rampExtraWasps: 1
+  rampSpeedStep: 0.05
+  rampMaxSteps: 2
+  maxSpeedMultiplier: 1.4
+  bigWaveFirst: 20
+  bigWaveInterval: 30
+  bigWaveBase: 6
+  bigWaveLuckyBlooms: 2
   honeyPerQuarter: 10
   winBonusPerLevel: 30
   honeyDropValue: 10

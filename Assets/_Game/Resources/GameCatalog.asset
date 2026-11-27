@@ -19,8 +19,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ec3bf1315eaa514f9fe4292fbbde1e9, type: 2}
   - {fileID: 11400000, guid: 14b4cf1ce4e031c43bcf28b9ebccc8bf, type: 2}
   - {fileID: 11400000, guid: e317879fc22cfac4d8f35b977f49b689, type: 2}
+  - {fileID: 11400000, guid: cc81987c2fec19c4bbd9742f0c193325, type: 2}
+  - {fileID: 11400000, guid: 0f06b7b3ab5b3df4db19611eaed520ef, type: 2}
+  - {fileID: 11400000, guid: a8409d0b762a4494eafb6c78c6e6f141, type: 2}
+  - {fileID: 11400000, guid: 603b0d64601906e45a9602f293eea4b3, type: 2}
+  - {fileID: 11400000, guid: 976a4d908c8845443b3c38ec69f4fde2, type: 2}
   fireRate: {fileID: 11400000, guid: 1505edfce5a23c3429f50b23fbc8afe0, type: 2}
   hiveHealth: {fileID: 11400000, guid: cdf21b49312818947979764fb0b8a648, type: 2}
   bloom: {fileID: 11400000, guid: bb0364ee58b256641a8a02cebdd33663, type: 2}
   beeSpeed: {fileID: 11400000, guid: db3e7d033fbef4849bdee4a7f4142020, type: 2}
+  queen: {fileID: 11400000, guid: 23bbffb594c64154ab8561502bb769ef, type: 2}
   evolutionLevels: 030000000600000009000000i

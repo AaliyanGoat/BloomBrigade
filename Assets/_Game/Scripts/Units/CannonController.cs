@@ -18,7 +18,7 @@ public class CannonController : MonoBehaviour
         startX = transform.position.x;
     }
 
-    // Read the drag every frame and slide the cannon.
+    // Read the drag (or the arrow keys) every frame and slide the cannon.
     private void Update()
     {
         bool playing = GameManager.Instance.State == GameState.Playing;
@@ -34,11 +34,14 @@ public class CannonController : MonoBehaviour
             float maxStep = tuning.maxSlideSpeed * Time.deltaTime;
             move = Mathf.Clamp(wanted, -maxStep, maxStep);
             lastPointerX = pointerX;
-
-            Vector3 position = transform.position;
-            position.x = Mathf.Clamp(position.x + move, tuning.minX, tuning.maxX);
-            transform.position = position;
         }
+
+        // Arrow keys / A-D: slide at a steady speed (added to any mouse drag).
+        if (playing) move += KeyboardInput.Horizontal * tuning.keyboardSlideSpeed * Time.deltaTime;
+
+        Vector3 position = transform.position;
+        position.x = Mathf.Clamp(position.x + move, tuning.minX, tuning.maxX);
+        transform.position = position;
 
         wasHolding = holding;
         UpdateTilt(move);

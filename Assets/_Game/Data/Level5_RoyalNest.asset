@@ -14,6 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 5
   levelName: Royal Nest
+  hint: Boss level! Save your Queen Bee for the Giant wasp.
+  music: {fileID: 8300000, guid: 2480fa7a410ef4b44add9182074301df, type: 3}
+  skybox: {fileID: 2100000, guid: 805095dec49e0b34cb91600677c99426, type: 2}
+  birdsong: 0
+  laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
+  sunColor: {r: 0.62, g: 0.72, b: 1, a: 1}
+  sunIntensity: 0.85
   nestHealth: 600
   hiveHealth: 100
   targetTime: 120
@@ -21,21 +28,21 @@ MonoBehaviour:
   flowers:
   - type: 0
     value: 2
-    petalsMax: 20
+    petalsMax: 30
     neverWilts: 0
     position: {x: -2.5, y: 0, z: 13}
     slideRange: 0
     slideSpeed: 1.5
   - type: 1
     value: 5
-    petalsMax: 30
+    petalsMax: 40
     neverWilts: 0
     position: {x: 2.5, y: 0, z: 13}
     slideRange: 0
     slideSpeed: 1.5
   - type: 0
     value: 2
-    petalsMax: 20
+    petalsMax: 30
     neverWilts: 0
     position: {x: 0, y: 0, z: 21}
     slideRange: 2
@@ -44,7 +51,12 @@ MonoBehaviour:
   - position: {x: 0, y: 0, z: 9}
     slideRange: 2.5
     slideSpeed: 2
+  honeyStreams:
+  - center: {x: 0, y: 0, z: 27}
+    size: {x: 3, y: 6}
+  logs: []
   rocks: []
+  dividers: []
   hasHoneyDrop: 1
   honeyDropPosition: {x: 0, y: 0.5, z: 28}
   waves:
@@ -64,3 +76,11 @@ MonoBehaviour:
     count: 1
     interval: 20
     firstDelay: 15
+  - wasp: {fileID: 11400000, guid: d49274cfdf781cc4484e13ac35d056f5, type: 2}
+    count: 2
+    interval: 6
+    firstDelay: 3
+  march: 0
+  marchLength: 100
+  camps: []
+  hedges: []

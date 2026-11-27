@@ -15,6 +15,19 @@ public static class PlayerStats
     public static float BeeSpeed => Catalog.tuning.beeSpeed + Catalog.beeSpeed.BonusAt(LevelOf(Catalog.beeSpeed));
     public static int HiveHealthBonus => Mathf.RoundToInt(Catalog.hiveHealth.BonusAt(LevelOf(Catalog.hiveHealth)));
     public static int BonusPetals => Mathf.RoundToInt(Catalog.bloom.BonusAt(LevelOf(Catalog.bloom)));
+    public static int QueenHealth => Catalog.tuning.queenHealth + Mathf.RoundToInt(Catalog.queen.BonusAt(LevelOf(Catalog.queen)));
+    public static int QueenNestDamage => Catalog.tuning.queenNestDamage + Mathf.RoundToInt(Catalog.queen.BonusAt(LevelOf(Catalog.queen)));
+
+    // All upgrade levels added together: the difficulty system makes wasps stronger as this grows.
+    public static int TotalUpgradeLevels
+    {
+        get
+        {
+            int total = 0;
+            foreach (UpgradeData u in Catalog.Upgrades) total += LevelOf(u);
+            return total;
+        }
+    }
 
     // Which hive look to show: 0 = basic, 1, 2, 3 = evolved at each evolution level.
     public static int EvolutionStage

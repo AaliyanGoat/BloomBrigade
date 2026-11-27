@@ -1,15 +1,26 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
-// One bee: flies straight up the lane and handles what it touches (wasps, the nest, rocks).
-// Flowers and the honey drop handle bees themselves in their own OnTriggerEnter.
+// One bee: flies up the lane, drifting a little toward the nearest wasp ahead, and handles what it
+// touches (wasps, the nest, rocks). Flowers, thorns, honey streams and logs handle bees themselves.
 [RequireComponent(typeof(Rigidbody))]
 public class Bee : MonoBehaviour
 {
+    [SerializeField] private TrailRenderer trail;   // only special bees leave a coloured trail
     private Rigidbody body;
     private BeeSpawner spawner;
-    private readonly HashSet<Component> usedGates = new HashSet<Component>();   // flowers and thorns already passed
+    private readonly HashSet<Component> usedGates = new HashSet<Component>();   // flowers, thorns, logs already passed
     private int obstacleLayer;
+    private Wasp target;
+    private float nextTargetTime;
+    private float speedMultiplier = 1f;   // 1.8 inside a honey stream
+    private int hitsLeft = 1;             // Armored Bees take 3 wasp hits
+    private Renderer[] renderers;
+    private MaterialPropertyBlock tint;
+    private Vector3 normalScale;
+
+    public BeeKind Kind { get; private set; }
+    public bool IsRoyal { get; private set; }   // touched the Queen's aura: stronger for the rest of its flight
 
     // isDead is set first when the bee is removed, so it can never hit two things in one physics step.
     public bool IsDead { get; private set; }
@@ -19,29 +30,132 @@ public class Bee : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         obstacleLayer = LayerMask.NameToLayer("Obstacle");
+        renderers = GetComponentsInChildren<Renderer>();
+        tint = new MaterialPropertyBlock();
+        normalScale = transform.localScale;
     }
 
-    // Called by BeeSpawner when the bee leaves the pool. Resets its state and sets its speed once.
-    public void Launch(Vector3 position, BeeSpawner owner)
+    // Called by BeeSpawner when the bee leaves the pool. Resets its state.
+    public void Launch(Vector3 position, BeeSpawner owner, BeeKind kind = BeeKind.Normal)
     {
+        Kind = kind;
+        IsRoyal = false;
+        hitsLeft = kind == BeeKind.Armored ? SpecialBees.ArmoredHits : 1;
+        ApplyLook();
         spawner = owner;
         IsDead = false;
         usedGates.Clear();
+        target = null;
+        nextTargetTime = 0f;
+        speedMultiplier = 1f;
         transform.position = position;
         body.position = position;
         body.linearVelocity = Vector3.forward * owner.BeeSpeed;
+        if (trail != null) trail.Clear();   // start the trail at the muzzle, not where the bee was last time
     }
 
-    // Has this bee already gone through that gate (flower or thorn)?
-    public bool HasUsed(Component gate) => usedGates.Contains(gate);
+    // Special and Royal bees are bigger and tinted, so the player can spot them in the swarm.
+    private void ApplyLook()
+    {
+        float size = Kind == BeeKind.Armored ? 1.7f : Kind == BeeKind.Bomber ? 1.5f : 1f;
+        if (IsRoyal) size *= 1.25f;
+        transform.localScale = normalScale * size;
 
-    // Remember a gate so the bee cannot trigger it again.
+        bool tinted = Kind != BeeKind.Normal || IsRoyal;
+        Color c = IsRoyal ? QueenBee.AuraColor : Kind == BeeKind.Armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor;
+        foreach (Renderer r in renderers)
+        {
+            if (!tinted) { r.SetPropertyBlock(null); continue; }
+            r.GetPropertyBlock(tint);
+            tint.SetColor("_BaseColor", c);
+            r.SetPropertyBlock(tint);
+        }
+        if (trail != null)
+        {
+            if (!IsRoyal) trail.Clear();   // pooled bee: forget the old path (a bee turning Royal keeps its trail)
+            trail.emitting = tinted;
+            trail.startColor = c;
+            trail.endColor = new Color(c.r, c.g, c.b, 0f);
+        }
+    }
+
+    // Entered the Queen's aura: one extra wasp hit, faster, double nest damage, and it turns purple.
+    private void BecomeRoyal()
+    {
+        IsRoyal = true;
+        hitsLeft += 1;
+        ApplyLook();
+    }
+
+    public bool HasUsed(Component gate) => usedGates.Contains(gate);
     public void MarkUsed(Component gate) => usedGates.Add(gate);
+
+    // Honey streams change the speed while the bee is inside them.
+    public void SetSpeedMultiplier(float multiplier) => speedMultiplier = multiplier;
+
+    // Hollow log: jump to the exit (moved with the Rigidbody, not the Transform).
+    public void TeleportTo(Vector3 position)
+    {
+        position.y = body.position.y;
+        body.position = position;
+        transform.position = position;
+        target = null;
+        if (trail != null) trail.Clear();   // no streak across the log jump
+    }
+
+    // Physics step: forward at full speed, sideways a little toward the chosen wasp.
+    private void FixedUpdate()
+    {
+        if (IsDead) return;
+        GameTuning tuning = spawner.Tuning;
+        if (!IsRoyal && QueenBee.AuraActive)
+        {
+            Vector3 d = body.position - QueenBee.AuraCenter; d.y = 0f;
+            if (d.sqrMagnitude <= QueenBee.AuraRadius * QueenBee.AuraRadius) BecomeRoyal();
+        }
+        if (Time.time >= nextTargetTime)
+        {
+            target = spawner.Wasps.FindTarget(body.position, tuning.beeSeekAhead, tuning.beeSeekWidth);
+            nextTargetTime = Time.time + tuning.beeRetargetTime;
+        }
+
+        float forward = spawner.BeeSpeed * speedMultiplier * (IsRoyal ? 1.2f : 1f);
+        float side = 0f;
+        if (target != null && !target.IsDead)
+        {
+            float dx = target.transform.position.x - body.position.x;
+            side = Mathf.Clamp(dx * tuning.beeSteerStrength, -tuning.beeMaxSideSpeed, tuning.beeMaxSideSpeed);
+        }
+        else if (spawner.Nest != null)
+        {
+            // No wasp to chase: near the nest (or after the win) the swarm curves in and converges on it.
+            Vector3 nestPos = spawner.Nest.position;
+            float dz = nestPos.z - body.position.z;
+            bool runOver = GameManager.Instance != null && GameManager.Instance.State == GameState.Won;
+            if (dz > 0.5f && (dz < tuning.beeNestHomingDistance || runOver))
+            {
+                // Sideways speed that lands the bee on the nest's X just as it arrives.
+                float timeLeft = dz / forward;
+                float dx = nestPos.x - body.position.x;
+                side = Mathf.Clamp(dx / timeLeft, -tuning.beeNestHomingSpeed, tuning.beeNestHomingSpeed);
+            }
+        }
+        // Split lane: never steer into a wall; stay inside the path this bee is in.
+        if (LaneDividers.TryGetPath(body.position.z, body.position.x, out float pathMin, out float pathMax))
+        {
+            float nextX = body.position.x + side * Time.fixedDeltaTime;
+            if (nextX < pathMin || nextX > pathMax) side = 0f;
+        }
+        body.linearVelocity = new Vector3(side, 0f, forward);
+        // Face where it is flying, so curving bees visibly turn.
+        // (Set directly: the Rigidbody's rotation is frozen so collisions never spin it.)
+        body.rotation = Quaternion.LookRotation(new Vector3(side, 0f, forward));
+    }
 
     // A bee that passes the end of the lane goes back to the pool.
     private void Update()
     {
-        if (!IsDead && transform.position.z > spawner.Tuning.beeDespawnZ)
+        if (!IsDead && transform.position.z > LaneProgress.BeeLimitZ(spawner.Tuning.beeDespawnZ))
             Despawn();
     }
 
@@ -52,17 +166,30 @@ public class Bee : MonoBehaviour
 
         if (other.TryGetComponent(out Wasp wasp))
         {
+            if (Kind == BeeKind.Bomber && !wasp.IsDead)
+            {
+                // Boom: every wasp close by is knocked out at once.
+                spawner.Wasps.KnockoutAround(transform.position, SpecialBees.BomberRadius);
+                FeedbackManager.Instance.BomberBlast(transform.position);
+                Despawn();
+                return;
+            }
             if (wasp.TakeHit())
             {
                 FeedbackManager.Instance.BeeMeetsWasp(transform.position);
-                Despawn();
+                hitsLeft--;
+                if (hitsLeft <= 0) Despawn();
             }
             return;
         }
 
-        if (other.TryGetComponent(out BaseHealth target) && target.DamagedByBees)
+        if (other.TryGetComponent(out BaseHealth nest) && nest.DamagedByBees)
         {
-            target.TakeDamage(spawner.Tuning.beeDamage);
+            int damage = Kind == BeeKind.Armored ? SpecialBees.ArmoredNestDamage
+                       : Kind == BeeKind.Bomber ? SpecialBees.BomberNestDamage : spawner.Tuning.beeDamage;
+            if (IsRoyal) damage *= 2;
+            nest.TakeDamage(damage);
+            if (Kind == BeeKind.Bomber) FeedbackManager.Instance.BomberBlast(transform.position);
             Despawn();
             return;
         }

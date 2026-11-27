@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -16,8 +16,12 @@ public class GameManager : MonoBehaviour
     [SerializeField] private BeeSpawner beeSpawner;
     [SerializeField] private WaspSpawner waspSpawner;
     [SerializeField] private HoneyCounter honeyCounter;
+    [SerializeField] private QueenLauncher queenLauncher;
+    [SerializeField] private LuckyBloomSpawner luckyBloom;
+    [SerializeField] private MarchController march;
     [SerializeField] private BaseHealth hive;
     [SerializeField] private BaseHealth nest;
+    [SerializeField] private Renderer laneFloor;   // its material changes per level (grass, cobblestone, leaves)
 
     public event Action<GameState> OnStateChanged;
 
@@ -28,6 +32,7 @@ public class GameManager : MonoBehaviour
     public int StarsEarned { get; private set; }
     public int HoneyEarned { get; private set; }        // honey from this run (before the ad)
     public bool AdRewardClaimed { get; private set; }
+    public bool NewBest { get; private set; }            // won with more stars or a faster time than before
     public bool HasNextLevel => LevelIndex + 1 < GameCatalog.Instance.levels.Count;
 
     // Pick the level chosen in the menu (Level 1 when the Game scene is played directly).
@@ -44,6 +49,13 @@ public class GameManager : MonoBehaviour
         hive.OnDestroyed += HandleHiveDestroyed;
         nest.OnDestroyed += HandleNestDestroyed;
         levelLoader.Build(Level);
+        march.Build(Level);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic(Level.music);   // boss levels have their own track
+            AudioManager.Instance.SetAmbience(Level.birdsong);
+        }
+        ApplyLevelMood();
         ResetRun();
     }
 
@@ -57,7 +69,8 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-        if (State == GameState.Ready && PointerInput.PressedThisFrame && !overUI)
+        bool tapped = (PointerInput.PressedThisFrame && !overUI) || KeyboardInput.FirePressedThisFrame;
+        if (State == GameState.Ready && tapped)
             SetState(GameState.Playing);
         else if (State == GameState.Playing)
             ElapsedTime += Time.deltaTime;
@@ -85,6 +98,17 @@ public class GameManager : MonoBehaviour
         ResetRun();
     }
 
+    // Sky and sunlight for this level (boss levels are at night).
+    private void ApplyLevelMood()
+    {
+        if (Level.skybox != null) RenderSettings.skybox = Level.skybox;
+        if (Level.laneMaterial != null && laneFloor != null) laneFloor.sharedMaterial = Level.laneMaterial;
+        Light sun = RenderSettings.sun;
+        if (sun == null) return;
+        sun.color = Level.sunColor;
+        sun.intensity = Level.sunIntensity;
+    }
+
     public void NextLevel() => SceneLoader.LoadLevel(LevelIndex + 1);
     public void GoToMenu() => SceneLoader.LoadMenu();
     public void GoToShop() => SceneLoader.LoadMenu(true);
@@ -96,6 +120,7 @@ public class GameManager : MonoBehaviour
         StarsEarned = 0;
         HoneyEarned = 0;
         AdRewardClaimed = false;
+        NewBest = false;
         beeSpawner.ResetForNewRun();
         waspSpawner.ResetForNewRun();
         cannon.ResetForNewRun();
@@ -103,6 +128,9 @@ public class GameManager : MonoBehaviour
         hive.ResetForNewRun(Level.hiveHealth + PlayerStats.HiveHealthBonus);
         nest.ResetForNewRun(Level.nestHealth);
         honeyCounter.ResetForNewRun();
+        queenLauncher.ResetForNewRun();
+        luckyBloom.ResetForNewRun();
+        march.ResetForNewRun();   // after the wasp spawner, so camps are spawned into a clean lane
         SetState(GameState.Ready);
     }
 
@@ -126,6 +154,9 @@ public class GameManager : MonoBehaviour
         HoneyEarned = honeyCounter.Honey;
         if (result == GameState.Won)
         {
+            // Compare with the old record before saving the new one. The first ever win does not count.
+            float oldTime = SaveSystem.GetBestTime(LevelIndex);
+            NewBest = oldTime > 0f && (StarsEarned > SaveSystem.GetStars(LevelIndex) || ElapsedTime < oldTime);
             SaveSystem.RecordResult(LevelIndex, StarsEarned, ElapsedTime);
             SaveSystem.Data.unlockedLevel = Mathf.Max(SaveSystem.Data.unlockedLevel, LevelIndex + 2);
         }

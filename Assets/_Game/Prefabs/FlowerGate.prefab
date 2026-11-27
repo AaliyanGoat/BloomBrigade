@@ -79,6 +79,7 @@ MonoBehaviour:
   label: {fileID: 6139459216447279905}
   petalRing: {fileID: 8975869721223833231}
   openColor: {r: 1, g: 0.45, b: 0.75, a: 1}
+  bigMultiplyColor: {r: 1, g: 0.76, b: 0.1, a: 1}
   closedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   ringColor: {r: 1, g: 0.95, b: 0.5, a: 0.45}
   ringLowColor: {r: 1, g: 0.2, b: 0.2, a: 0.6}
@@ -353,6 +354,7 @@ GameObject:
   - component: {fileID: 2734633435878464918}
   - component: {fileID: 1323078669853135411}
   - component: {fileID: 3870969514572048121}
+  - component: {fileID: 6159195850299698921}
   m_Layer: 0
   m_Name: Bloom2
   m_TagString: Untagged
@@ -433,6 +435,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &6159195850299698921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3366597073616062252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a51400e108d8c754f8e9539e4d8542fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleBob
+  bobHeight: 0.03
+  bobSpeed: 2
+  swayAngle: 7
+  swaySpeed: 1.6
+  swayAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &3379161520560148130
 GameObject:
   m_ObjectHideFlags: 0
@@ -535,6 +554,7 @@ GameObject:
   - component: {fileID: 3919504873236808283}
   - component: {fileID: 129262431875517950}
   - component: {fileID: 2751642433349400884}
+  - component: {fileID: 7045635919274108289}
   m_Layer: 0
   m_Name: Bloom1
   m_TagString: Untagged
@@ -615,6 +635,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7045635919274108289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4408795641350789345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a51400e108d8c754f8e9539e4d8542fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleBob
+  bobHeight: 0.03
+  bobSpeed: 2
+  swayAngle: 7
+  swaySpeed: 1.6
+  swayAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &5040245781794107719
 GameObject:
   m_ObjectHideFlags: 0
@@ -984,6 +1021,7 @@ GameObject:
   - component: {fileID: 7296793967425314627}
   - component: {fileID: 5975345287329632486}
   - component: {fileID: 8433069091941950508}
+  - component: {fileID: 7036789033052538928}
   m_Layer: 0
   m_Name: Bloom0
   m_TagString: Untagged
@@ -1064,6 +1102,23 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7036789033052538928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7928793682808473081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a51400e108d8c754f8e9539e4d8542fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleBob
+  bobHeight: 0.03
+  bobSpeed: 2
+  swayAngle: 7
+  swaySpeed: 1.6
+  swayAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &7964310999379531774
 GameObject:
   m_ObjectHideFlags: 0

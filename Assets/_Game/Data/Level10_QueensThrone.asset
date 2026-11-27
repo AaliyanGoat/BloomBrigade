@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00c521ef6a323f4429452f98849d344e, type: 3}
+  m_Name: Level10_QueensThrone
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 10
+  levelName: Queen's Throne
+  hint: 'Final battle! Every flower moves or hides.
+
+    Use them all - and save your Queen for the Giants.'
+  music: {fileID: 8300000, guid: 2480fa7a410ef4b44add9182074301df, type: 3}
+  skybox: {fileID: 2100000, guid: 805095dec49e0b34cb91600677c99426, type: 2}
+  birdsong: 0
+  laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
+  sunColor: {r: 0.62, g: 0.72, b: 1, a: 1}
+  sunIntensity: 0.85
+  nestHealth: 800
+  hiveHealth: 100
+  targetTime: 150
+  threeStarHive: 0.5
+  flowers:
+  - type: 0
+    value: 3
+    petalsMax: 36
+    neverWilts: 0
+    position: {x: 0, y: 0, z: 9}
+    slideRange: 2.5
+    slideSpeed: 2.2
+  - type: 1
+    value: 5
+    petalsMax: 40
+    neverWilts: 0
+    position: {x: -1.5, y: 0, z: 16}
+    slideRange: 2
+    slideSpeed: 1
+  - type: 0
+    value: 2
+    petalsMax: 30
+    neverWilts: 0
+    position: {x: 2.5, y: 0, z: 23}
+    slideRange: 0
+    slideSpeed: 1.5
+  thorns:
+  - position: {x: 0, y: 0, z: 13}
+    slideRange: 2.5
+    slideSpeed: 1.8
+  honeyStreams:
+  - center: {x: 0, y: 0, z: 29}
+    size: {x: 2.5, y: 5}
+  logs:
+  - entrance: {x: 2.6, y: 0.5, z: 22}
+    exit: {x: -2.5, y: 0.5, z: 33.5}
+    slideRange: 0
+    slideSpeed: 1.2
+    swapEvery: 5
+  rocks:
+  - {x: -2.6, y: 0.5, z: 27}
+  - {x: 2.6, y: 0.5, z: 31}
+  dividers: []
+  hasHoneyDrop: 1
+  honeyDropPosition: {x: -2.5, y: 0.5, z: 21}
+  waves:
+  - wasp: {fileID: 11400000, guid: 365067f9ecae3aa48be57b8a3e1c84e6, type: 2}
+    count: 5
+    interval: 4
+    firstDelay: 2
+  - wasp: {fileID: 11400000, guid: d49274cfdf781cc4484e13ac35d056f5, type: 2}
+    count: 2
+    interval: 6
+    firstDelay: 4
+  - wasp: {fileID: 11400000, guid: 9906976dc91baec40bdb9d774ce39cb8, type: 2}
+    count: 1
+    interval: 7
+    firstDelay: 6
+  - wasp: {fileID: 11400000, guid: d9d66c39d129a8646902ba22e43a4844, type: 2}
+    count: 1
+    interval: 5
+    firstDelay: 5
+  - wasp: {fileID: 11400000, guid: 8c535ded091b9d840a6c80e8afb8e4f6, type: 2}
+    count: 1
+    interval: 18
+    firstDelay: 15
+  march: 0
+  marchLength: 100
+  camps: []
+  hedges: []

@@ -4,13 +4,19 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Wasp : MonoBehaviour
 {
+    [SerializeField] private ScalePunch hitPunch;   // flinch when hit but not killed
+    [SerializeField] private WaspHealthLabel healthLabel;   // "2", "3"... above tough wasps
+
     private Rigidbody body;
     private WaspSpawner spawner;
     private WaspData data;
     private int health;
     private bool isDead;
+    private float flySpeed;   // speed after difficulty, before honey
 
     public WaspData Data => data;
+    public int Health => health;
+    public bool IsDead => isDead;
 
     // Cache the Rigidbody once.
     private void Awake()
@@ -18,16 +24,37 @@ public class Wasp : MonoBehaviour
         body = GetComponent<Rigidbody>();
     }
 
-    // Called by WaspSpawner when the wasp leaves the pool: full health, moving towards the hive.
-    public void Launch(Vector3 position, WaspData waspData, WaspSpawner owner)
+    // Called by WaspSpawner when the wasp leaves the pool. speedMultiplier and extraHealth come from
+    // the difficulty system (stronger when the player has bought upgrades, and later in a level).
+    public void Launch(Vector3 position, WaspData waspData, WaspSpawner owner, float speedMultiplier, int extraHealth)
     {
         data = waspData;
         spawner = owner;
-        health = data.health;
+        health = data.health + extraHealth;
         isDead = false;
+        holding = false;
+        if (healthLabel != null) healthLabel.Show(health);
         transform.position = position;
         body.position = position;
-        body.linearVelocity = Vector3.back * data.speed;
+        flySpeed = data.speed * speedMultiplier;
+        body.linearVelocity = Vector3.back * flySpeed;
+    }
+
+    // Honey streams slow wasps down while they are inside (1 = normal speed).
+    public void SetSpeedMultiplier(float multiplier)
+    {
+        if (!isDead && !holding) body.linearVelocity = Vector3.back * flySpeed * multiplier;
+    }
+
+    // March camps: wait in place until the hive comes within wakeDistance, then charge.
+    private bool holding;
+    private float wakeDistance;
+
+    public void Hold(float distance)
+    {
+        holding = true;
+        wakeDistance = distance;
+        body.linearVelocity = Vector3.zero;
     }
 
     // A bee touched this wasp. Returns false if the wasp was already dead, so that bee survives.
@@ -35,8 +62,20 @@ public class Wasp : MonoBehaviour
     {
         if (isDead) return false;
         health--;
-        if (health <= 0) Despawn();
+        if (health <= 0) { FeedbackManager.Instance.WaspKilled(transform.position); Despawn(); return true; }
+        if (hitPunch != null) hitPunch.Punch();   // still alive: flinch so the player sees it took a hit
+        if (healthLabel != null) healthLabel.Show(health);
         return true;
+    }
+
+    // The Queen Bee knocks a wasp out in one go.
+    public void Knockout()
+    {
+        if (isDead) return;
+        FeedbackManager.Instance.BeeMeetsWasp(transform.position);
+        FeedbackManager.Instance.WaspKilled(transform.position);
+        FeedbackManager.Instance.QueenShock(transform.position);
+        Despawn();
     }
 
     // Reaching the hive hit zone damages the hive.
@@ -50,10 +89,16 @@ public class Wasp : MonoBehaviour
         }
     }
 
-    // Safety: a wasp that somehow gets behind the hive is removed.
+    // Waiting camp wasps wake up when the hive is close. Safety: a wasp behind the hive is removed.
     private void Update()
     {
-        if (!isDead && transform.position.z < spawner.Tuning.waspDespawnZ)
+        if (isDead) return;
+        if (holding && transform.position.z - LaneProgress.HiveZ < wakeDistance)
+        {
+            holding = false;
+            body.linearVelocity = Vector3.back * flySpeed;
+        }
+        if (transform.position.z < spawner.Tuning.waspDespawnZ + LaneProgress.Offset)
             Despawn();
     }
 

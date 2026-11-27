@@ -14,6 +14,7 @@ public class GameCatalog : ScriptableObject
     public UpgradeData hiveHealth;
     public UpgradeData bloom;
     public UpgradeData beeSpeed;
+    public UpgradeData queen;
 
     [Header("Evolution: the hive cannon changes look at these Fire rate levels")]
     public int[] evolutionLevels = { 3, 6, 9 };
@@ -32,6 +33,6 @@ public class GameCatalog : ScriptableObject
 
     public IEnumerable<UpgradeData> Upgrades
     {
-        get { yield return fireRate; yield return hiveHealth; yield return bloom; yield return beeSpeed; }
+        get { yield return fireRate; yield return hiveHealth; yield return bloom; yield return beeSpeed; yield return queen; }
     }
 }

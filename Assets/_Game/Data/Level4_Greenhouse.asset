@@ -14,6 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 4
   levelName: Greenhouse
+  hint: 'The lane splits in two! Pick a side: x2 on the left, +5 on the right. The thorn gate removes every second bee - aim around it.'
+  music: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
+  skybox: {fileID: 0}
+  birdsong: 1
+  laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
+  sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
+  sunIntensity: 1.25
   nestHealth: 350
   hiveHealth: 100
   targetTime: 90
@@ -21,14 +28,14 @@ MonoBehaviour:
   flowers:
   - type: 0
     value: 2
-    petalsMax: 20
+    petalsMax: 30
     neverWilts: 0
     position: {x: -2, y: 0, z: 16}
     slideRange: 0
     slideSpeed: 1.5
   - type: 1
     value: 5
-    petalsMax: 30
+    petalsMax: 40
     neverWilts: 0
     position: {x: 2, y: 0, z: 16}
     slideRange: 0
@@ -37,7 +44,13 @@ MonoBehaviour:
   - position: {x: 0, y: 0, z: 10}
     slideRange: 2.5
     slideSpeed: 2
+  honeyStreams: []
+  logs: []
   rocks: []
+  dividers:
+  - zStart: 13
+    zEnd: 24
+    paths: 2
   hasHoneyDrop: 1
   honeyDropPosition: {x: -2.5, y: 0.5, z: 24}
   waves:
@@ -53,3 +66,11 @@ MonoBehaviour:
     count: 1
     interval: 6
     firstDelay: 5
+  - wasp: {fileID: 11400000, guid: d49274cfdf781cc4484e13ac35d056f5, type: 2}
+    count: 2
+    interval: 6
+    firstDelay: 3
+  march: 0
+  marchLength: 100
+  camps: []
+  hedges: []

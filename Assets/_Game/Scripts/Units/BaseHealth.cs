@@ -19,6 +19,8 @@ public class BaseHealth : MonoBehaviour
     public void TakeDamage(int amount)
     {
         if (CurrentHealth <= 0) return;
+        // Once the run is won or lost, nothing can change the result screen any more.
+        if (GameManager.Instance != null && GameManager.Instance.State != GameState.Playing) return;
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
         OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);

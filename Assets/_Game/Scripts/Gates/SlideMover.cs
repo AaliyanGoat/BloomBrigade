@@ -10,6 +10,9 @@ public class SlideMover : MonoBehaviour
     private Vector3 start;
     private float time;
 
+    public Vector3 StartPosition => start;   // centre of the slide
+    public float Range => range;             // how far it goes each side
+
     // Called by LevelLoader with the values from the LevelData.
     public void Setup(float slideRange, float slideSpeed)
     {

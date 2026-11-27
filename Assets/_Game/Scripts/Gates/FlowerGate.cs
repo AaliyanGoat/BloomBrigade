@@ -19,6 +19,7 @@ public class FlowerGate : MonoBehaviour
     [SerializeField] private TextMeshPro label;
     [SerializeField] private Image petalRing;            // radial fill shows petals left
     [SerializeField] private Color openColor = new Color(1f, 0.45f, 0.75f);
+    [SerializeField] private Color bigMultiplyColor = new Color(1f, 0.76f, 0.1f);   // gold pad for x3 and higher
     [SerializeField] private Color closedColor = Color.gray;
     [SerializeField] private Color ringColor = Color.white;
     [SerializeField] private Color ringLowColor = Color.red;
@@ -38,6 +39,7 @@ public class FlowerGate : MonoBehaviour
         spawner = beeSpawner;
         block = new MaterialPropertyBlock();
         label.text = setup.type == GateType.Multiply ? "x" + setup.value : "+" + setup.value;
+        if (setup.type == GateType.Multiply && setup.value >= 3) openColor = bigMultiplyColor;   // x3 stands out
         petalRing.gameObject.SetActive(!setup.neverWilts);   // no ring if it never wilts
         ResetForNewRun();
     }
@@ -112,6 +114,18 @@ public class FlowerGate : MonoBehaviour
         block.SetColor("_BaseColor", color);
         flowerRenderer.SetPropertyBlock(block);
     }
+
+    // Queen Bee ability: reopen at once with full petals (even if wilted), with the reopen pop.
+    public void Rebloom()
+    {
+        Open(true);
+        FeedbackManager.Instance.Rebloomed(transform.position);
+    }
+
+    // Lucky Bloom juice: pop in when it appears, spin while it lasts, shrink away at the end.
+    public void PopIn() { flowerPunch.Punch(); labelPunch.Punch(); }
+    public void SetVisualScale(float scale) => flowerPunch.SetBaseScale(scale);
+    public void Spin(float degrees) => flowerPunch.transform.Rotate(0f, degrees, 0f, Space.Self);
 
     // Restart: open, full petals.
     public void ResetForNewRun()

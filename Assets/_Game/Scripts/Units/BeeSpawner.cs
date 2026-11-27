@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -10,17 +10,25 @@ public class BeeSpawner : MonoBehaviour
     [SerializeField] private Transform muzzle;        // where bees leave the cannon
     [SerializeField] private Transform beeContainer;  // keeps the Hierarchy tidy
     [SerializeField] private ScalePunch cannonPunch;  // feedback on every shot
+    [SerializeField] private CannonRecoil recoil;     // kicks back on every shot
+    [SerializeField] private WaspSpawner waspSpawner; // bees ask it for the nearest wasp to steer toward
+    [SerializeField] private Transform nest;          // bees curve into it at the end of the lane
     [SerializeField] private float laneHalfWidth = 3.75f;
 
     private ObjectPool<Bee> pool;
     private readonly List<Bee> activeBees = new List<Bee>();
     private float nextFireTime;
     private bool wasFiring;
+    private int shotCount;                 // counts shots so every Nth one can be a special bee
+    private int armoredEvery, bomberEvery; // read from the save at the start of each run (0 = locked)
 
     public GameTuning Tuning => tuning;
+    public WaspSpawner Wasps => waspSpawner;
+    public Transform Nest => nest;
     public int ActiveCount => activeBees.Count;
     public float FireRate { get; private set; }   // base + Fire rate upgrade (from PlayerStats)
     public float BeeSpeed { get; private set; }   // base + Bee speed upgrade (from PlayerStats)
+    public event System.Action OnBeeFired;        // the Queen meter fills by one per shot
 
     // Build the pool and create poolPrewarm bees up front so play never has to Instantiate.
     private void Awake()
@@ -40,7 +48,8 @@ public class BeeSpawner : MonoBehaviour
     // While Playing and held: one bee every 1 / fireRate seconds. Release stops at once.
     private void Update()
     {
-        bool firing = GameManager.Instance.State == GameState.Playing && PointerInput.IsHeld;
+        bool held = PointerInput.IsHeld || KeyboardInput.FireHeld;   // mouse / finger or Space
+        bool firing = GameManager.Instance.State == GameState.Playing && held;
         if (firing && !wasFiring) nextFireTime = Time.time;   // first bee fires immediately
         wasFiring = firing;
         if (!firing) return;
@@ -55,18 +64,26 @@ public class BeeSpawner : MonoBehaviour
     // Shoot one bee from the muzzle, with a scale punch and a pop sound.
     private void Fire()
     {
-        if (SpawnBee(muzzle.position) == null) return;
+        shotCount++;
+        BeeKind kind = BeeKind.Normal;
+        if (bomberEvery > 0 && shotCount % bomberEvery == 0) kind = BeeKind.Bomber;
+        else if (armoredEvery > 0 && shotCount % armoredEvery == 0) kind = BeeKind.Armored;
+
+        if (SpawnBee(muzzle.position, kind) == null) return;
+        if (kind != BeeKind.Normal) FeedbackManager.Instance.SpecialBeeFired(muzzle.position, kind);
         cannonPunch.Punch();
-        FeedbackManager.Instance.BeeFired();
+        if (recoil != null) recoil.Kick();
+        FeedbackManager.Instance.BeeFired(muzzle.position);
+        OnBeeFired?.Invoke();
     }
 
     // Take a bee from the pool and launch it. Returns null if maxActiveBees are alive.
-    private Bee SpawnBee(Vector3 position)
+    private Bee SpawnBee(Vector3 position, BeeKind kind = BeeKind.Normal)
     {
         if (activeBees.Count >= tuning.maxActiveBees) return null;
         Bee bee = pool.Get();
         activeBees.Add(bee);
-        bee.Launch(position, this);
+        bee.Launch(position, this, kind);
         return bee;
     }
 
@@ -94,6 +111,9 @@ public class BeeSpawner : MonoBehaviour
         for (int i = activeBees.Count - 1; i >= 0; i--)
             activeBees[i].Despawn();
         wasFiring = false;
+        shotCount = 0;
+        armoredEvery = SpecialBees.ArmoredEvery;
+        bomberEvery = SpecialBees.BomberEvery;
         FireRate = PlayerStats.FireRate;
         BeeSpeed = PlayerStats.BeeSpeed;
     }
