@@ -22,8 +22,11 @@ public static class LaneDividers
     }
 
     // Wall X positions: 2 paths = one wall in the middle, 3 paths = two walls.
-    public static float[] WallsFor(int paths) =>
-        paths >= 3 ? new[] { -LaneHalfWidth / 3f, LaneHalfWidth / 3f } : new[] { 0f };
+    // Made once and reused: bees ask for these every physics step, so a new array each time
+    // created garbage (the Profiler showed it in Bee.FixedUpdate).
+    private static readonly float[] TwoPathWalls = { 0f };
+    private static readonly float[] ThreePathWalls = { -LaneHalfWidth / 3f, LaneHalfWidth / 3f };
+    public static float[] WallsFor(int paths) => paths >= 3 ? ThreePathWalls : TwoPathWalls;
 
     // Inside a split stretch? Then give the left/right limits of the path that x is in.
     public static bool TryGetPath(float z, float x, out float min, out float max)
