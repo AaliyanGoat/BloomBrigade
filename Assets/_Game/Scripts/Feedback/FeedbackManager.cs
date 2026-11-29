@@ -58,7 +58,23 @@ public class FeedbackManager : MonoBehaviour
     }
 
     // A wasp was killed: spinning star pop.
-    public void WaspKilled(Vector3 position) => fx.Kill(position);
+    public event System.Action<Vector3> OnWaspKilled;   // the combo counter and missions listen
+    public event System.Action OnQueenLaunched;         // missions listen
+    public event System.Action OnSpecialBeeFired;       // missions listen
+
+    public void WaspKilled(Vector3 position)
+    {
+        fx.Kill(position);
+        OnWaspKilled?.Invoke(position);
+    }
+
+    // Combo milestone: a big gold "COMBO x20!" pops where the last wasp fell, with a small shake.
+    public void ComboPop(Vector3 position, int combo, int honey)
+    {
+        PopText(position, $"COMBO x{combo}!  +{honey}", new Color(1f, 0.8f, 0.15f));
+        sfx.Play(flowerPop);
+        cameraShake.Shake(0.08f, 0.05f);
+    }
 
     // March levels: a grass hedge was cut down.
     public void HedgeCut(Vector3 position, Color leafColor)
@@ -108,11 +124,14 @@ public class FeedbackManager : MonoBehaviour
         cameraShake.Shake(0.25f, 0.15f);
         sfx.Play(flowerOpen);
         PopText(position, "QUEEN!", queenColor);
+        OnQueenLaunched?.Invoke();
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(-5f);   // a short zoom in on her
     }
 
     // A special bee left the cannon: its name pops up in its colour.
     public void SpecialBeeFired(Vector3 muzzle, BeeKind kind)
     {
+        OnSpecialBeeFired?.Invoke();
         bool armored = kind == BeeKind.Armored;
         PopText(muzzle, armored ? "ARMORED!" : "BOMBER!", armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor);
     }
@@ -134,6 +153,25 @@ public class FeedbackManager : MonoBehaviour
         if (Banner != null) Banner.ShowMessage("ELITE WASPS!", "Red armour - 6 hits each. Send the Queen or a Bomber Bee!", true);
     }
 
+    // The nest is hurt badly and sends out a swarm: boom, shake and a warning banner.
+    public void NestRage(Vector3 position, bool lastStand)
+    {
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(lastStand ? 7f : 5f);   // zoom out: here they come
+        sfx.Play(boom);
+        cameraShake.Shake(0.3f, 0.18f);
+        fx.Shock(position);
+        if (Banner != null)
+            Banner.ShowMessage(lastStand ? "LAST STAND!" : "THE NEST IS ANGRY!",
+                lastStand ? "The nest throws everything it has - finish it!" : "It sends out a swarm - hold the line!", true);
+    }
+
+    // A mission was finished during play: a banner tells the player to claim it in the menu.
+    public void MissionComplete(MissionData mission)
+    {
+        sfx.Play(queenReady);
+        if (Banner != null) Banner.ShowMessage("MISSION COMPLETE!", $"{mission.title}: claim +{mission.reward} honey in Missions");
+    }
+
     // A Lucky Bloom bonus flower appeared.
     public void LuckyBloom(Vector3 position, int value, bool announce)
     {
@@ -148,6 +186,7 @@ public class FeedbackManager : MonoBehaviour
     public void BigWave()
     {
         cameraShake.Shake(0.35f, 0.2f);
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(5f);
         sfx.Play(boom);
         if (Banner != null) Banner.ShowMessage("BIG WAVE!", "A swarm is coming - golden Lucky Blooms are here to help!", true);
     }

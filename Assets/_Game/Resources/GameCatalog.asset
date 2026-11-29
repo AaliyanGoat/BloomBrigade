@@ -29,4 +29,27 @@ MonoBehaviour:
   bloom: {fileID: 11400000, guid: bb0364ee58b256641a8a02cebdd33663, type: 2}
   beeSpeed: {fileID: 11400000, guid: db3e7d033fbef4849bdee4a7f4142020, type: 2}
   queen: {fileID: 11400000, guid: 23bbffb594c64154ab8561502bb769ef, type: 2}
+  missions:
+  - {fileID: 11400000, guid: 798a272376216074b8615b03b147b26b, type: 2}
+  - {fileID: 11400000, guid: e542693b333a8f042ba0ddfd868876e2, type: 2}
+  - {fileID: 11400000, guid: 32d978f2d9db9184c841a12094a24847, type: 2}
+  - {fileID: 11400000, guid: ef7f11617a86e8d4e88fc2c6e5fa2e6e, type: 2}
+  - {fileID: 11400000, guid: 002ffe7892295374789942dc3c524e6b, type: 2}
+  - {fileID: 11400000, guid: 3bd8c6c1b9e24e748a4a7adc23043970, type: 2}
+  - {fileID: 11400000, guid: 2dcd8c3ef959eaf4ebe4e1088922fb00, type: 2}
+  - {fileID: 11400000, guid: a4ed33f159d73574781ed7e1d443cc92, type: 2}
+  - {fileID: 11400000, guid: 3f149ff5fcca6774e9b1d567507fa982, type: 2}
+  - {fileID: 11400000, guid: 0ef5a509691d20642a3fe0edfcedd794, type: 2}
+  skins:
+  - {fileID: 11400000, guid: 47405b65dfe14fd41829234de835d2c0, type: 2}
+  - {fileID: 11400000, guid: 00aed20706b3d834aaca21a74727d5a8, type: 2}
+  - {fileID: 11400000, guid: 9167c2091e5956543bdd74c0f481476d, type: 2}
+  - {fileID: 11400000, guid: d9c8a007e2d6a5a40acca3a967c5aa7d, type: 2}
+  - {fileID: 11400000, guid: 14062a61716435c40850a587e4740265, type: 2}
+  - {fileID: 11400000, guid: 1e6baa92351817948a0bbbf78ea0b1d9, type: 2}
+  - {fileID: 11400000, guid: 0b2655b599c840e428f459a8f83a4495, type: 2}
+  - {fileID: 11400000, guid: 6634665eff2f7ab4384c62bc1d00b77d, type: 2}
+  - {fileID: 11400000, guid: 33e4f7b49be174a43b62da41786fb0c9, type: 2}
+  - {fileID: 11400000, guid: 854ee1e39e707944fb45cd08b85e1da2, type: 2}
+  - {fileID: 11400000, guid: c6a19ba232f4dca43a1340ad8d53778a, type: 2}
   evolutionLevels: 030000000600000009000000i

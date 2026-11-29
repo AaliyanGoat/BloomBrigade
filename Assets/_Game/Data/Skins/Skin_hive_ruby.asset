@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c651fa1120e3564ebfd69086b1cac34, type: 3}
+  m_Name: Skin_hive_ruby
+  m_EditorClassIdentifier: Assembly-CSharp::SkinData
+  id: hive_ruby
+  displayName: Ruby Hive
+  type: 1
+  price: 550
+  isDefault: 0
+  tint: {r: 0.95, g: 0.22, b: 0.3, a: 1}
+  greyTexture: {fileID: 2800000, guid: 4b24c3f021486ab4b985e9f8fa464959, type: 3}
+  metallic: 0.6
+  smoothness: 0.75
+  icon: {fileID: 5187124080172659050, guid: 81815ce817ce30a4fa0659335da86425, type: 3}

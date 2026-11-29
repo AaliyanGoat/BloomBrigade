@@ -12,11 +12,15 @@ public class MenuController : MonoBehaviour
     [SerializeField] private GameObject levelSelect;
     [SerializeField] private GameObject shop;
     [SerializeField] private GameObject settings;
+    [SerializeField] private GameObject missions;
+    [SerializeField] private GameObject skins;
 
     [Header("Main menu buttons")]
     [SerializeField] private Button playButton;
     [SerializeField] private Button shopButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button missionsButton;
+    [SerializeField] private Button skinsButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button[] backButtons;   // every "Back" goes to the main menu
 
@@ -33,6 +37,8 @@ public class MenuController : MonoBehaviour
         playButton.onClick.AddListener(() => Show(levelSelect));
         shopButton.onClick.AddListener(() => Show(shop));
         settingsButton.onClick.AddListener(() => Show(settings));
+        if (missionsButton != null) missionsButton.onClick.AddListener(() => Show(missions));
+        if (skinsButton != null) skinsButton.onClick.AddListener(() => Show(skins));
         quitButton.onClick.AddListener(OnQuitPressed);
         foreach (Button back in backButtons) back.onClick.AddListener(() => Show(mainMenu));
         if (AudioManager.Instance != null)
@@ -89,7 +95,7 @@ public class MenuController : MonoBehaviour
     // Turn on one screen and turn the others off.
     public void Show(GameObject screen)
     {
-        foreach (GameObject s in new[] { splash, mainMenu, levelSelect, shop, settings })
-            s.SetActive(s == screen);
+        foreach (GameObject s in new[] { splash, mainMenu, levelSelect, shop, settings, missions, skins })
+            if (s != null) s.SetActive(s == screen);
     }
 }

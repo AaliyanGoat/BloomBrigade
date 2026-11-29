@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 // Lists every level and upgrade in the game, plus the base tuning.
@@ -15,6 +15,10 @@ public class GameCatalog : ScriptableObject
     public UpgradeData bloom;
     public UpgradeData beeSpeed;
     public UpgradeData queen;
+
+    [Header("Missions and skins")]
+    public List<MissionData> missions = new List<MissionData>();
+    public List<SkinData> skins = new List<SkinData>();
 
     [Header("Evolution: the hive cannon changes look at these Fire rate levels")]
     public int[] evolutionLevels = { 3, 6, 9 };

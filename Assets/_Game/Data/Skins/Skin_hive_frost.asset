@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c651fa1120e3564ebfd69086b1cac34, type: 3}
+  m_Name: Skin_hive_frost
+  m_EditorClassIdentifier: Assembly-CSharp::SkinData
+  id: hive_frost
+  displayName: Frost Hive
+  type: 1
+  price: 350
+  isDefault: 0
+  tint: {r: 0.6, g: 0.88, b: 1, a: 1}
+  greyTexture: {fileID: 2800000, guid: 4b24c3f021486ab4b985e9f8fa464959, type: 3}
+  metallic: 0.2
+  smoothness: 0.8
+  icon: {fileID: 8977282766197808137, guid: a7d1a080fcc773046b90d2be814089f4, type: 3}
