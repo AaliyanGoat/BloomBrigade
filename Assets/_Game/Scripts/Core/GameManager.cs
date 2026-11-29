@@ -32,7 +32,10 @@ public class GameManager : MonoBehaviour
     public int StarsEarned { get; private set; }
     public int HoneyEarned { get; private set; }        // honey from this run (before the ad)
     public bool AdRewardClaimed { get; private set; }
-    public bool NewBest { get; private set; }            // won with more stars or a faster time than before
+    public bool NewBest { get; private set; }
+    public int Stage { get; private set; } = 1;          // two-stage levels: 1, then 2
+    public bool StageTransition { get; private set; }    // true while moving up to stage 2 (no firing, no waves)
+    private Vector3 nestStartPosition;            // won with more stars or a faster time than before
     public bool HasNextLevel => LevelIndex + 1 < GameCatalog.Instance.levels.Count;
 
     // Pick the level chosen in the menu (Level 1 when the Game scene is played directly).
@@ -48,6 +51,7 @@ public class GameManager : MonoBehaviour
     {
         hive.OnDestroyed += HandleHiveDestroyed;
         nest.OnDestroyed += HandleNestDestroyed;
+        nestStartPosition = nest.transform.position;
         levelLoader.Build(Level);
         march.Build(Level);
         if (AudioManager.Instance != null)
@@ -121,6 +125,10 @@ public class GameManager : MonoBehaviour
         HoneyEarned = 0;
         AdRewardClaimed = false;
         NewBest = false;
+        StopAllCoroutines();   // a restart during the stage change cancels it
+        Stage = 1;
+        StageTransition = false;
+        if (Level.twoStages) nest.transform.position = nestStartPosition;   // back to stage 1
         beeSpawner.ResetForNewRun();
         waspSpawner.ResetForNewRun();
         cannon.ResetForNewRun();
@@ -137,9 +145,36 @@ public class GameManager : MonoBehaviour
     private void HandleNestDestroyed()
     {
         if (State != GameState.Playing) return;
+        if (Level.twoStages && Stage == 1) { StartCoroutine(NextStage()); return; }
         honeyCounter.AddWinBonus(Level.levelNumber);
         StarsEarned = CountStars();
         EndRun(GameState.Won);
+    }
+
+    // Two-stage levels: the first nest fell. Slow motion on the shattering nest, the lane is cleared,
+    // the hive and camera glide up to stage 2, the nest rebuilds there, and stage 2's waves begin.
+    private System.Collections.IEnumerator NextStage()
+    {
+        Stage = 2;
+        StageTransition = true;
+        FeedbackManager.Instance.StageClear(nest.transform.position);
+        honeyCounter.Add(15 * Level.levelNumber);   // stage bonus
+        Time.timeScale = 0.3f;
+        yield return new WaitForSecondsRealtime(0.9f);
+        Time.timeScale = 1f;
+        waspSpawner.KnockoutAll();
+        beeSpawner.ClearBees();
+        yield return new WaitForSeconds(0.6f);
+
+        // The new nest appears at stage 2 while the camera glides up.
+        nest.transform.position = nestStartPosition + Vector3.forward * Level.stage2Distance;
+        nest.ResetForNewRun(Level.stage2NestHealth);
+        honeyCounter.NewNest();
+        yield return march.AdvanceStage(Level.stage2Distance, 2.2f);
+
+        FeedbackManager.Instance.StageStart();
+        waspSpawner.StartWaves(Level.stage2Waves, ElapsedTime);
+        StageTransition = false;
     }
 
     private void HandleHiveDestroyed()

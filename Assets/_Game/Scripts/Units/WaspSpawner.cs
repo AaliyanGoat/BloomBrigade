@@ -19,6 +19,7 @@ public class WaspSpawner : MonoBehaviour
     private readonly List<Wasp> activeWasps = new List<Wasp>();
     private bool eliteAnnounced;   // the "Elite wasps!" warning shows once per run
     private float[] nextWaveTimes;   // when each wave in the level spawns next
+    private List<WaveSetup> activeWaves;   // the level's waves, or stage 2's waves after the stage change
     private int rampStep;           // how many times the level has ramped up so far
 
     public GameTuning Tuning => tuning;
@@ -31,14 +32,14 @@ public class WaspSpawner : MonoBehaviour
     private void Update()
     {
         GameManager game = GameManager.Instance;
-        if (game.State != GameState.Playing || game.Level.march) return;   // March levels use fixed camps instead
+        if (game.State != GameState.Playing || game.Level.march || game.StageTransition) return;   // March levels use fixed camps instead
 
         int step = Mathf.Min(tuning.rampMaxSteps, Mathf.FloorToInt(game.ElapsedTime / tuning.rampInterval));
         if (step > rampStep) { rampStep = step; OnRamp?.Invoke(rampStep); }
 
         if (game.ElapsedTime >= nextBigWave) SpawnBigWave(game);
 
-        List<WaveSetup> waves = game.Level.waves;
+        List<WaveSetup> waves = activeWaves;
         for (int i = 0; i < waves.Count; i++)
         {
             if (game.ElapsedTime < nextWaveTimes[i]) continue;
@@ -70,14 +71,14 @@ public class WaspSpawner : MonoBehaviour
     private void SpawnBigWave(GameManager game)
     {
         nextBigWave += tuning.bigWaveInterval;
-        WaspData data = game.Level.waves[0].wasp;
+        WaspData data = activeWaves[0].wasp;
         int count = tuning.bigWaveBase + game.Level.levelNumber;
         for (int n = 0; n < count; n++)
         {
             Wasp wasp = GetPool(data).Get();
             activeWasps.Add(wasp);
             float x = LaneDividers.AwayFromWalls(Mathf.Lerp(-spawnHalfWidth, spawnHalfWidth, (n % 6) / 5f));
-            float z = spawnZ + (n / 6) * 1.5f;   // rows of six
+            float z = spawnZ + LaneProgress.Offset + (n / 6) * 1.5f;   // rows of six
             wasp.Launch(new Vector3(x, spawnY, z), data, this, SpeedMultiplier(), ExtraHealth());
         }
         FeedbackManager.Instance.BigWave();
@@ -120,7 +121,7 @@ public class WaspSpawner : MonoBehaviour
     {
         Wasp wasp = GetPool(data).Get();
         activeWasps.Add(wasp);
-        Vector3 position = new Vector3(LaneDividers.AwayFromWalls(UnityEngine.Random.Range(-spawnHalfWidth, spawnHalfWidth)), spawnY, spawnZ);
+        Vector3 position = new Vector3(LaneDividers.AwayFromWalls(UnityEngine.Random.Range(-spawnHalfWidth, spawnHalfWidth)), spawnY, spawnZ + LaneProgress.Offset);
         wasp.Launch(position, data, this, SpeedMultiplier(), ExtraHealth());
         if (data.displayName == "Elite" && !eliteAnnounced) { eliteAnnounced = true; FeedbackManager.Instance.EliteWasp(); }
     }
@@ -191,12 +192,26 @@ public class WaspSpawner : MonoBehaviour
         rampStep = 0;
         eliteAnnounced = false;
         nextBigWave = tuning.bigWaveFirst;
-        List<WaveSetup> waves = GameManager.Instance.Level.waves;
+        StartWaves(GameManager.Instance.Level.waves, 0f);
+        foreach (WaveSetup w in GameManager.Instance.Level.stage2Waves) GetPool(w.wasp);   // prewarm stage 2 too
+    }
+
+    // Use these waves from now on, each starting firstDelay seconds after "now" (stage 2 uses this).
+    public void StartWaves(List<WaveSetup> waves, float now)
+    {
+        activeWaves = waves;
         nextWaveTimes = new float[waves.Count];
         for (int i = 0; i < waves.Count; i++)
         {
-            nextWaveTimes[i] = waves[i].firstDelay;
+            nextWaveTimes[i] = now + waves[i].firstDelay;
             GetPool(waves[i].wasp);   // prewarm now, not in the middle of play
         }
+        if (now > 0f) nextBigWave = now + tuning.bigWaveFirst;
+    }
+
+    // Stage cleared: every wasp still on the lane is knocked out (with its effect).
+    public void KnockoutAll()
+    {
+        foreach (Wasp wasp in activeWasps.ToArray()) if (!wasp.IsDead) wasp.Knockout();
     }
 }

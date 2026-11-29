@@ -31,6 +31,14 @@ public class LevelData : ScriptableObject
 
     public List<WaveSetup> waves = new List<WaveSetup>();
 
+    [Header("Two stages: after the first nest falls, the hive moves up to a second nest")]
+    public bool twoStages;
+    public float stage2Distance = 46f;                                   // how far the hive and nest move up
+    public int stage2NestHealth = 300;
+    public List<FlowerSetup> stage2Flowers = new List<FlowerSetup>();   // positions are relative to stage 2 (add stage2Distance)
+    public List<ThornSetup> stage2Thorns = new List<ThornSetup>();
+    public List<WaveSetup> stage2Waves = new List<WaveSetup>();
+
     [Header("March level (the hive walks up a long lane)")]
     public bool march;
     public float marchLength = 100f;                       // lane length; the nest sits at the end

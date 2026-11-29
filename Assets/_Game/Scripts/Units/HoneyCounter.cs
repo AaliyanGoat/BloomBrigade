@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // Counts honey for this run (section 4.4). Spending and saving come in Assignment 4.
@@ -40,6 +40,9 @@ public class HoneyCounter : MonoBehaviour
         Honey += amount;
         OnHoneyChanged?.Invoke(Honey);
     }
+
+    // Stage 2: a fresh nest, so its quarters pay honey again (the honey already earned stays).
+    public void NewNest() => quartersPaid = 0;
 
     // Restart: back to zero.
     public void ResetForNewRun()

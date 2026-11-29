@@ -49,7 +49,7 @@ public class BeeSpawner : MonoBehaviour
     private void Update()
     {
         bool held = PointerInput.IsHeld || KeyboardInput.FireHeld;   // mouse / finger or Space
-        bool firing = GameManager.Instance.State == GameState.Playing && held;
+        bool firing = GameManager.Instance.State == GameState.Playing && !GameManager.Instance.StageTransition && held;
         if (firing && !wasFiring) nextFireTime = Time.time;   // first bee fires immediately
         wasFiring = firing;
         if (!firing) return;
@@ -103,6 +103,12 @@ public class BeeSpawner : MonoBehaviour
     {
         activeBees.Remove(bee);
         pool.Release(bee);
+    }
+
+    // Between stages: every bee in the air goes back to the pool.
+    public void ClearBees()
+    {
+        for (int i = activeBees.Count - 1; i >= 0; i--) activeBees[i].Despawn();
     }
 
     // Restart: every bee in the air goes back to the pool, and the upgraded stats are read again.

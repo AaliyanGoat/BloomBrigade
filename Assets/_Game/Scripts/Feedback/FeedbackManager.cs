@@ -172,6 +172,58 @@ public class FeedbackManager : MonoBehaviour
         if (Banner != null) Banner.ShowMessage("MISSION COMPLETE!", $"{mission.title}: claim +{mission.reward} honey in Missions");
     }
 
+    // Two-stage levels: the first nest fell.
+    public void StageClear(Vector3 nestPosition)
+    {
+        sfx.Play(winJingle);
+        cameraShake.Shake(0.4f, 0.25f);
+        fx.Petals(nestPosition, new Color(1f, 0.8f, 0.2f));
+        if (Banner != null) Banner.ShowMessage("STAGE 1 CLEAR!", "Moving up to the next nest...", true);
+    }
+
+    // Two-stage levels: the second stage begins.
+    public void StageStart()
+    {
+        sfx.Play(boom);
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(5f);
+        if (Banner != null) Banner.ShowMessage("STAGE 2!", "A bigger nest - knock it down to win!", true);
+    }
+
+    // The end of a wasp's knock-out: it bursts into pieces with a star pop.
+    public void WaspShatter(Vector3 position)
+    {
+        fx.Shards(position);
+        fx.Kill(position);
+    }
+
+    // A tough wasp (3+ hits) is knocked out: the whole game goes into slow motion for a moment.
+    public void ToughKill(Vector3 position)
+    {
+        cameraShake.Shake(0.2f, 0.12f);
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(-3f);
+        HitStop(0.25f, 0.4f);
+    }
+
+    // Slow motion for "seconds" of real time. Only while playing normally, never on top of pause,
+    // the stage change or the finishing shot, and not more often than once a second.
+    private float nextHitStop;
+    public void HitStop(float timeScale, float seconds)
+    {
+        var game = GameManager.Instance;
+        if (Time.unscaledTime < nextHitStop || !Mathf.Approximately(Time.timeScale, 1f)) return;
+        if (game == null || game.State != GameState.Playing || game.StageTransition) return;
+        nextHitStop = Time.unscaledTime + 1f;
+        StartCoroutine(HitStopRoutine(timeScale, seconds));
+    }
+
+    private System.Collections.IEnumerator HitStopRoutine(float timeScale, float seconds)
+    {
+        Time.timeScale = timeScale;
+        yield return new WaitForSecondsRealtime(seconds);
+        // Someone else (pause, win, stage change) may have changed it meanwhile: leave theirs alone.
+        if (Mathf.Approximately(Time.timeScale, timeScale)) Time.timeScale = 1f;
+    }
+
     // A Lucky Bloom bonus flower appeared.
     public void LuckyBloom(Vector3 position, int value, bool announce)
     {

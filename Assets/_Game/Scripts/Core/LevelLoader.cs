@@ -27,20 +27,13 @@ public class LevelLoader : MonoBehaviour
         LaneDividers.Set(level.dividers);
         foreach (DividerSetup d in level.dividers) BuildDivider(d);
 
-        foreach (FlowerSetup setup in level.flowers)
+        foreach (FlowerSetup setup in level.flowers) AddFlower(setup, 0f);
+        foreach (ThornSetup setup in level.thorns) AddThorn(setup, 0f);
+        if (level.twoStages)
         {
-            FlowerGate flower = Instantiate(flowerPrefab, setup.position, Quaternion.identity, transform);
-            if (LaneDividers.PathsAt(setup.position.z) >= 3) flower.transform.localScale = new Vector3(0.8f, 1f, 1f);   // fit a narrow path
-            flower.Setup(setup, beeSpawner);
-            flowers.Add(flower);
-            AddMover(flower.gameObject, setup.slideRange, setup.slideSpeed);
-        }
-
-        foreach (ThornSetup setup in level.thorns)
-        {
-            ThornGate thorn = Instantiate(thornPrefab, setup.position, Quaternion.identity, transform);
-            thorns.Add(thorn);
-            AddMover(thorn.gameObject, setup.slideRange, setup.slideSpeed);
+            // Stage 2 sits further up the lane; it is visible from the start, like in Mob Control.
+            foreach (FlowerSetup setup in level.stage2Flowers) AddFlower(setup, level.stage2Distance);
+            foreach (ThornSetup setup in level.stage2Thorns) AddThorn(setup, level.stage2Distance);
         }
 
         foreach (HoneySetup setup in level.honeyStreams)
@@ -62,6 +55,23 @@ public class LevelLoader : MonoBehaviour
             honeyDrop = Instantiate(honeyDropPrefab, level.honeyDropPosition, Quaternion.identity, transform);
             honeyDrop.Setup(honeyCounter);
         }
+    }
+
+    private void AddFlower(FlowerSetup setup, float zOffset)
+    {
+        Vector3 position = setup.position + Vector3.forward * zOffset;
+        FlowerGate flower = Instantiate(flowerPrefab, position, Quaternion.identity, transform);
+        if (LaneDividers.PathsAt(position.z) >= 3) flower.transform.localScale = new Vector3(0.8f, 1f, 1f);   // fit a narrow path
+        flower.Setup(setup, beeSpawner);
+        flowers.Add(flower);
+        AddMover(flower.gameObject, setup.slideRange, setup.slideSpeed);
+    }
+
+    private void AddThorn(ThornSetup setup, float zOffset)
+    {
+        ThornGate thorn = Instantiate(thornPrefab, setup.position + Vector3.forward * zOffset, Quaternion.identity, transform);
+        thorns.Add(thorn);
+        AddMover(thorn.gameObject, setup.slideRange, setup.slideSpeed);
     }
 
     // One wooden wall per path border, with a round post at the front end. Bees that fly into

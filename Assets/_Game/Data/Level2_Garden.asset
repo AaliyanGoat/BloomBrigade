@@ -14,9 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 2
   levelName: Garden
-  hint: 'Flowers wilt when their petals run out - switch flowers!
-
-    Blue Guard wasps need 2 hits. Fill the Queen meter, then let go.'
+  hint: Two stages! Knock down the first nest, then the hive moves up to a bigger one. Flowers wilt when their petals run out - switch flowers!
   music: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
   skybox: {fileID: 0}
   birdsong: 1
@@ -25,7 +23,7 @@ MonoBehaviour:
   sunIntensity: 1.25
   nestHealth: 200
   hiveHealth: 100
-  targetTime: 60
+  targetTime: 110
   threeStarHive: 0.8
   flowers:
   - type: 0
@@ -62,6 +60,38 @@ MonoBehaviour:
     count: 2
     interval: 6
     firstDelay: 4
+  twoStages: 1
+  stage2Distance: 46
+  stage2NestHealth: 260
+  stage2Flowers:
+  - type: 0
+    value: 3
+    petalsMax: 36
+    neverWilts: 0
+    position: {x: -2, y: 0, z: 14}
+    slideRange: 0
+    slideSpeed: 0
+  - type: 1
+    value: 5
+    petalsMax: 40
+    neverWilts: 0
+    position: {x: 1.5, y: 0, z: 18}
+    slideRange: 1.8
+    slideSpeed: 1.6
+  stage2Thorns: []
+  stage2Waves:
+  - wasp: {fileID: 11400000, guid: 365067f9ecae3aa48be57b8a3e1c84e6, type: 2}
+    count: 5
+    interval: 4
+    firstDelay: 2
+  - wasp: {fileID: 11400000, guid: d49274cfdf781cc4484e13ac35d056f5, type: 2}
+    count: 2
+    interval: 5
+    firstDelay: 4
+  - wasp: {fileID: 11400000, guid: 9906976dc91baec40bdb9d774ce39cb8, type: 2}
+    count: 1
+    interval: 7
+    firstDelay: 6
   march: 0
   marchLength: 100
   camps: []

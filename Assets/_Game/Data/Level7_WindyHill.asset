@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 7
   levelName: Windy Hill
-  hint: Three paths! Spread your bees - each path has its own flower. Red Elite wasps need 6 hits. Then use the hollow log to jump near the nest.
+  hint: Three paths, then a second stage! Spread your bees, use the log, and save the Queen for stage 2's Elite wasps.
   music: {fileID: 0}
   skybox: {fileID: 0}
   birdsong: 1
@@ -23,7 +23,7 @@ MonoBehaviour:
   sunIntensity: 1.25
   nestHealth: 350
   hiveHealth: 100
-  targetTime: 80
+  targetTime: 150
   threeStarHive: 0.75
   flowers:
   - type: 0
@@ -80,6 +80,52 @@ MonoBehaviour:
     count: 2
     interval: 14
     firstDelay: 12
+  twoStages: 1
+  stage2Distance: 46
+  stage2NestHealth: 380
+  stage2Flowers:
+  - type: 0
+    value: 2
+    petalsMax: 30
+    neverWilts: 0
+    position: {x: 0, y: 0, z: 11}
+    slideRange: 2.5
+    slideSpeed: 2
+  - type: 1
+    value: 5
+    petalsMax: 40
+    neverWilts: 0
+    position: {x: -2.5, y: 0, z: 18}
+    slideRange: 0
+    slideSpeed: 0
+  - type: 0
+    value: 3
+    petalsMax: 36
+    neverWilts: 0
+    position: {x: 2.5, y: 0, z: 18}
+    slideRange: 0
+    slideSpeed: 0
+  stage2Thorns:
+  - position: {x: 0, y: 0, z: 15}
+    slideRange: 0
+    slideSpeed: 0
+  stage2Waves:
+  - wasp: {fileID: 11400000, guid: 365067f9ecae3aa48be57b8a3e1c84e6, type: 2}
+    count: 5
+    interval: 4
+    firstDelay: 2
+  - wasp: {fileID: 11400000, guid: d9d66c39d129a8646902ba22e43a4844, type: 2}
+    count: 1
+    interval: 5
+    firstDelay: 4
+  - wasp: {fileID: 11400000, guid: d49274cfdf781cc4484e13ac35d056f5, type: 2}
+    count: 2
+    interval: 6
+    firstDelay: 5
+  - wasp: {fileID: 11400000, guid: 4994aa2ad51531f4e88ac4764cfc8a7d, type: 2}
+    count: 2
+    interval: 12
+    firstDelay: 8
   march: 0
   marchLength: 100
   camps: []
