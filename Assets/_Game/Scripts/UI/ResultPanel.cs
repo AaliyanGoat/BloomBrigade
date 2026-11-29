@@ -12,7 +12,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI detailText;
     [SerializeField] private Image[] stars;
     [SerializeField] private Color starOn = new Color(1f, 0.8f, 0.1f);
-    [SerializeField] private Color starOff = new Color(1f, 1f, 1f, 0.2f);
+    [SerializeField] private Color starOff = new Color(0.25f, 0.22f, 0.3f, 0.85f);   // dark grey: clearly "not earned"
     [SerializeField] private Button adButton;
     [SerializeField] private Button retryButton;
     [SerializeField] private Button nextButton;

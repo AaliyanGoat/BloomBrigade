@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 // March levels: the lane is stretched to marchLength, the nest moves to the far end, and the hive
@@ -106,7 +106,7 @@ public class MarchController : MonoBehaviour
     {
         if (!active) return;
         GameState s = GameManager.Instance.State;
-        if (s == GameState.Won || s == GameState.Lost) return;
+        if (s == GameState.Won || s == GameState.Lost || FinishCamera.IntroPlaying) return;
         cameraRig.position = new Vector3(cameraRig.position.x, cameraRig.position.y, rigStartZ + LaneProgress.Offset);
     }
 }

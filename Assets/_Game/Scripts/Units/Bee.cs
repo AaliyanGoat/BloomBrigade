@@ -18,9 +18,14 @@ public class Bee : MonoBehaviour
     private Renderer[] renderers;
     private MaterialPropertyBlock tint;
     private Vector3 normalScale;
+    private Renderer[] skinParts;        // body and head: the parts a bee skin recolours
 
     public BeeKind Kind { get; private set; }
-    public bool IsRoyal { get; private set; }   // touched the Queen's aura: stronger for the rest of its flight
+    public bool IsRoyal { get; private set; }   // touched the Queen's aura: purple and powered up for RoyalTime seconds
+    public const float RoyalTime = 3.5f;        // at least 3 seconds, so the player clearly sees the colour change
+    private float royalUntil;
+    private int royalPierces;                    // wasps a Royal bee can still push through
+    private const int RoyalMaxPierces = 3;
 
     // isDead is set first when the bee is removed, so it can never hit two things in one physics step.
     public bool IsDead { get; private set; }
@@ -33,6 +38,9 @@ public class Bee : MonoBehaviour
         renderers = GetComponentsInChildren<Renderer>();
         tint = new MaterialPropertyBlock();
         normalScale = transform.localScale;
+        var parts = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in renderers) if (r.name == "Body" || r.name == "Head") parts.Add(r);
+        skinParts = parts.ToArray();
     }
 
     // Called by BeeSpawner when the bee leaves the pool. Resets its state.
@@ -40,6 +48,7 @@ public class Bee : MonoBehaviour
     {
         Kind = kind;
         IsRoyal = false;
+        royalUntil = 0f;
         hitsLeft = kind == BeeKind.Armored ? SpecialBees.ArmoredHits : 1;
         ApplyLook();
         spawner = owner;
@@ -62,7 +71,7 @@ public class Bee : MonoBehaviour
         transform.localScale = normalScale * size;
 
         bool tinted = Kind != BeeKind.Normal || IsRoyal;
-        Color c = IsRoyal ? QueenBee.AuraColor : Kind == BeeKind.Armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor;
+        Color c = IsRoyal ? QueenBee.RoyalBeeTint : Kind == BeeKind.Armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor;
         foreach (Renderer r in renderers)
         {
             if (!tinted) { r.SetPropertyBlock(null); continue; }
@@ -70,6 +79,7 @@ public class Bee : MonoBehaviour
             tint.SetColor("_BaseColor", c);
             r.SetPropertyBlock(tint);
         }
+        if (!tinted) Skins.Apply(Skins.CurrentBee, skinParts, tint);   // the player's bee skin
         if (trail != null)
         {
             if (!IsRoyal) trail.Clear();   // pooled bee: forget the old path (a bee turning Royal keeps its trail)
@@ -79,11 +89,19 @@ public class Bee : MonoBehaviour
         }
     }
 
-    // Entered the Queen's aura: one extra wasp hit, faster, double nest damage, and it turns purple.
+    // Entered the Queen's aura: for RoyalTime seconds the bee is purple, a bit faster and pushes
+    // through up to 3 wasps without dying. Then it turns back into a normal bee.
     private void BecomeRoyal()
     {
         IsRoyal = true;
-        hitsLeft += 1;
+        royalUntil = Time.time + RoyalTime;
+        royalPierces = RoyalMaxPierces;
+        ApplyLook();
+    }
+
+    private void EndRoyal()
+    {
+        IsRoyal = false;
         ApplyLook();
     }
 
@@ -108,11 +126,16 @@ public class Bee : MonoBehaviour
     {
         if (IsDead) return;
         GameTuning tuning = spawner.Tuning;
-        if (!IsRoyal && QueenBee.AuraActive)
+        if (QueenBee.AuraActive)
         {
             Vector3 d = body.position - QueenBee.AuraCenter; d.y = 0f;
-            if (d.sqrMagnitude <= QueenBee.AuraRadius * QueenBee.AuraRadius) BecomeRoyal();
+            if (d.sqrMagnitude <= QueenBee.AuraRadius * QueenBee.AuraRadius)
+            {
+                if (!IsRoyal) BecomeRoyal();
+                else royalUntil = Time.time + RoyalTime;   // still inside the aura: the timer starts again
+            }
         }
+        if (IsRoyal && Time.time >= royalUntil) EndRoyal();
         if (Time.time >= nextTargetTime)
         {
             target = spawner.Wasps.FindTarget(body.position, tuning.beeSeekAhead, tuning.beeSeekWidth);
@@ -177,6 +200,7 @@ public class Bee : MonoBehaviour
             if (wasp.TakeHit())
             {
                 FeedbackManager.Instance.BeeMeetsWasp(transform.position);
+                if (IsRoyal && royalPierces > 0) { royalPierces--; return; }   // Royal bees push through up to 3 wasps
                 hitsLeft--;
                 if (hitsLeft <= 0) Despawn();
             }
@@ -187,7 +211,6 @@ public class Bee : MonoBehaviour
         {
             int damage = Kind == BeeKind.Armored ? SpecialBees.ArmoredNestDamage
                        : Kind == BeeKind.Bomber ? SpecialBees.BomberNestDamage : spawner.Tuning.beeDamage;
-            if (IsRoyal) damage *= 2;
             nest.TakeDamage(damage);
             if (Kind == BeeKind.Bomber) FeedbackManager.Instance.BomberBlast(transform.position);
             Despawn();

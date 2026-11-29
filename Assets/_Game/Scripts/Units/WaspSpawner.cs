@@ -84,6 +84,20 @@ public class WaspSpawner : MonoBehaviour
         OnBigWave?.Invoke();
     }
 
+    // Angry nest: a burst of wasps from right in front of the nest, in two rows across the lane.
+    public void SpawnBurst(WaspData data, int count, float z)
+    {
+        for (int n = 0; n < count; n++)
+        {
+            Wasp wasp = GetPool(data).Get();
+            activeWasps.Add(wasp);
+            int perRow = Mathf.Max(1, Mathf.CeilToInt(count / 2f));
+            float x = perRow == 1 ? 0f : Mathf.Lerp(-spawnHalfWidth, spawnHalfWidth, (n % perRow) / (float)(perRow - 1));
+            x = LaneDividers.AwayFromWalls(x);
+            wasp.Launch(new Vector3(x, spawnY, z + (n / perRow) * 1.2f), data, this, SpeedMultiplier(), ExtraHealth());
+        }
+    }
+
     // Base count, +extraWaspsPerUpgrade for every upgrade level bought, +rampExtraWasps per ramp step.
     private int WaveSize(int baseCount)
     {
@@ -151,6 +165,7 @@ public class WaspSpawner : MonoBehaviour
         float bestDz = float.MaxValue;
         foreach (Wasp wasp in activeWasps)
         {
+            if (wasp.IsDead) continue;   // a wasp playing its knock-out animation is not a target
             Vector3 p = wasp.transform.position;
             float dz = p.z - from.z;
             if (dz < 0f || dz > ahead || Mathf.Abs(p.x - from.x) > width || dz >= bestDz) continue;

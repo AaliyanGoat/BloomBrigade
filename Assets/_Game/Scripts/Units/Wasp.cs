@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // Card M4: one wasp flies straight down the lane, takes hits from bees and damages the hive.
 [RequireComponent(typeof(Rigidbody))]
@@ -18,10 +18,17 @@ public class Wasp : MonoBehaviour
     public int Health => health;
     public bool IsDead => isDead;
 
-    // Cache the Rigidbody once.
+    [SerializeField] private float dieTime = 0.22f;   // knocked-out wasps pop, spin and shrink this long
+
+    private Vector3 restScale;
+    private Quaternion restRotation;
+
+    // Cache the Rigidbody and the rest pose once.
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        restScale = transform.localScale;
+        restRotation = transform.rotation;
     }
 
     // Called by WaspSpawner when the wasp leaves the pool. speedMultiplier and extraHealth come from
@@ -33,6 +40,8 @@ public class Wasp : MonoBehaviour
         health = data.health + extraHealth;
         isDead = false;
         holding = false;
+        transform.localScale = restScale;       // undo the knock-out animation of the last life
+        transform.rotation = restRotation;
         if (healthLabel != null) healthLabel.Show(health);
         transform.position = position;
         body.position = position;
@@ -62,7 +71,7 @@ public class Wasp : MonoBehaviour
     {
         if (isDead) return false;
         health--;
-        if (health <= 0) { FeedbackManager.Instance.WaspKilled(transform.position); Despawn(); return true; }
+        if (health <= 0) { FeedbackManager.Instance.WaspKilled(transform.position); KnockedOut(); return true; }
         if (hitPunch != null) hitPunch.Punch();   // still alive: flinch so the player sees it took a hit
         if (healthLabel != null) healthLabel.Show(health);
         return true;
@@ -75,7 +84,33 @@ public class Wasp : MonoBehaviour
         FeedbackManager.Instance.BeeMeetsWasp(transform.position);
         FeedbackManager.Instance.WaspKilled(transform.position);
         FeedbackManager.Instance.QueenShock(transform.position);
-        Despawn();
+        KnockedOut();
+    }
+
+    // Knocked out: stop at once (so nothing else can hit it), play a short pop-spin-shrink,
+    // then go back to the pool.
+    private void KnockedOut()
+    {
+        if (isDead) return;
+        isDead = true;
+        body.linearVelocity = Vector3.zero;
+        if (healthLabel != null) healthLabel.Show(0);
+        StartCoroutine(DieAnimation());
+    }
+
+    private System.Collections.IEnumerator DieAnimation()
+    {
+        Vector3 start = transform.position;
+        for (float t = 0f; t < dieTime; t += Time.deltaTime)
+        {
+            float p = t / dieTime;
+            float size = p < 0.25f ? Mathf.Lerp(1f, 1.25f, p / 0.25f) : Mathf.Lerp(1.25f, 0f, (p - 0.25f) / 0.75f);
+            transform.localScale = restScale * size;
+            transform.Rotate(0f, 900f * Time.deltaTime, 0f, Space.World);
+            transform.position = start + Vector3.up * (0.8f * p);
+            yield return null;
+        }
+        spawner.Release(this);
     }
 
     // Reaching the hive hit zone damages the hive.

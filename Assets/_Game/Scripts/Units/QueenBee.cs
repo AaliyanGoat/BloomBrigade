@@ -11,13 +11,18 @@ public class QueenBee : MonoBehaviour
     [SerializeField] private TrailRenderer trail;
     [SerializeField] private float flyHeight = 1.1f;   // flies above the bees so she stands out
     [SerializeField] private Transform auraRing;       // flat glowing ring on the ground that shows the aura size
-    [SerializeField] private float auraRadius = 3f;    // bees inside this circle become Royal (stronger, purple)
+    [SerializeField] private float auraRadius = 3.5f;  // bees inside this circle become Royal (stronger, purple)
+    [SerializeField] private float launchBurstRadius = 7f;   // for a moment after launch the aura is much wider
+    [SerializeField] private float launchBurstTime = 0.6f;
+    private float launchTime;
 
     // Read by every bee each physics step: is the aura on, and where is it?
     public static bool AuraActive { get; private set; }
     public static Vector3 AuraCenter { get; private set; }
     public static float AuraRadius { get; private set; }
     public static readonly Color AuraColor = new Color(0.85f, 0.45f, 1f);
+    // Bee tint: above 1 so the yellow bee clearly turns bright purple (and glows a little with Bloom).
+    public static readonly Color RoyalBeeTint = new Color(1.3f, 0.55f, 1.9f);
 
     // Statics can survive between Play sessions in the Editor: start with the aura off.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -46,7 +51,8 @@ public class QueenBee : MonoBehaviour
         body.linearVelocity = Vector3.forward * tuning.queenSpeed;
         IsFlying = true;
         AuraActive = true;
-        AuraRadius = auraRadius;
+        launchTime = Time.time;
+        AuraRadius = launchBurstRadius;
         AuraCenter = position;
         if (auraRing != null) auraRing.gameObject.SetActive(true);
         FeedbackManager.Instance.QueenLaunched(position);
@@ -58,10 +64,14 @@ public class QueenBee : MonoBehaviour
         if (IsFlying)
         {
             AuraCenter = transform.position;
+            // Launch burst: the aura starts wide and shrinks to its normal size, so the whole swarm near
+            // the hive turns Royal at once.
+            float burst = Mathf.Clamp01((Time.time - launchTime) / launchBurstTime);
+            AuraRadius = Mathf.Lerp(launchBurstRadius, auraRadius, burst * burst);
             if (auraRing != null)
             {
                 float pulse = 1f + 0.06f * Mathf.Sin(Time.time * 6f);
-                auraRing.localScale = Vector3.one * (auraRadius * 2f * pulse);
+                auraRing.localScale = Vector3.one * (AuraRadius * 2f * pulse);
                 auraRing.position = new Vector3(transform.position.x, 0.05f, transform.position.z);   // on the ground
                 auraRing.Rotate(0f, 60f * Time.deltaTime, 0f, Space.World);
             }
