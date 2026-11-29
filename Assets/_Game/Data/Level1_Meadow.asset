@@ -21,6 +21,7 @@ MonoBehaviour:
   skybox: {fileID: 0}
   birdsong: 1
   laneMaterial: {fileID: 0}
+  difficultyBonus: 0
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 100
@@ -55,6 +56,12 @@ MonoBehaviour:
     count: 3
     interval: 4
     firstDelay: 2
+  twoStages: 0
+  stage2Distance: 46
+  stage2NestHealth: 300
+  stage2Flowers: []
+  stage2Thorns: []
+  stage2Waves: []
   march: 0
   marchLength: 100
   camps: []

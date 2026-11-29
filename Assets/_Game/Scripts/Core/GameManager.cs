@@ -134,7 +134,7 @@ public class GameManager : MonoBehaviour
         cannon.ResetForNewRun();
         levelLoader.ResetForNewRun();
         hive.ResetForNewRun(Level.hiveHealth + PlayerStats.HiveHealthBonus);
-        nest.ResetForNewRun(Level.nestHealth);
+        nest.ResetForNewRun(Level.Harder(Level.nestHealth));
         honeyCounter.ResetForNewRun();
         queenLauncher.ResetForNewRun();
         luckyBloom.ResetForNewRun();
@@ -168,7 +168,7 @@ public class GameManager : MonoBehaviour
 
         // The new nest appears at stage 2 while the camera glides up.
         nest.transform.position = nestStartPosition + Vector3.forward * Level.stage2Distance;
-        nest.ResetForNewRun(Level.stage2NestHealth);
+        nest.ResetForNewRun(Level.Harder(Level.stage2NestHealth));
         honeyCounter.NewNest();
         yield return march.AdvanceStage(Level.stage2Distance, 2.2f);
 

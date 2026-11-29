@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // The booster: every bee fired adds 1 to the meter. When the meter is full and the player
@@ -11,9 +11,11 @@ public class QueenLauncher : MonoBehaviour
     [SerializeField] private Transform muzzle;
 
     private int charge;
+    private bool queued;   // released while she could not launch yet: she goes as soon as she can
 
     public event Action<float, bool> OnChargeChanged;   // (0..1, ready) for the HUD meter
     public bool IsReady => charge >= tuning.boosterBees;
+    public bool IsQueued => queued;
 
     private void OnEnable() { beeSpawner.OnBeeFired += AddCharge; }
     private void OnDisable() { beeSpawner.OnBeeFired -= AddCharge; }
@@ -28,13 +30,18 @@ public class QueenLauncher : MonoBehaviour
         if (IsReady) FeedbackManager.Instance.QueenReady();   // a sound the moment the meter fills
     }
 
-    // Full meter + finger released while playing = launch.
+    // Full meter + finger released while playing = launch. A release that comes while the last
+    // Queen is still flying (or during the stage change) is remembered, not lost: the new Queen
+    // launches by herself the moment the way is clear.
     private void Update()
     {
-        if (!IsReady || queen.IsFlying || GameManager.Instance.State != GameState.Playing) return;   // one Queen at a time
-        if (!PointerInput.ReleasedThisFrame && !KeyboardInput.FireReleasedThisFrame) return;
+        GameManager game = GameManager.Instance;
+        if (!IsReady || game.State != GameState.Playing) return;
+        if (PointerInput.ReleasedThisFrame || KeyboardInput.FireReleasedThisFrame) queued = true;
+        if (!queued || queen.IsFlying || game.StageTransition) return;   // one Queen at a time
         queen.Launch(muzzle.position);
         charge = 0;
+        queued = false;
         Notify();
     }
 
@@ -44,6 +51,7 @@ public class QueenLauncher : MonoBehaviour
     public void ResetForNewRun()
     {
         charge = 0;
+        queued = false;
         queen.Retire();
         Notify();
     }

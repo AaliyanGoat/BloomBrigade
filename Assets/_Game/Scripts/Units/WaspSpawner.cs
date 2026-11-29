@@ -45,7 +45,7 @@ public class WaspSpawner : MonoBehaviour
             if (game.ElapsedTime < nextWaveTimes[i]) continue;
             int count = WaveSize(waves[i].count);
             for (int n = 0; n < count; n++) SpawnWasp(waves[i].wasp);
-            nextWaveTimes[i] += waves[i].interval;
+            nextWaveTimes[i] += waves[i].interval / (1f + game.Level.difficultyBonus);   // harder levels: waves come sooner
         }
     }
 
@@ -54,7 +54,8 @@ public class WaspSpawner : MonoBehaviour
     {
         var campWasps = new List<Wasp>();
         int perRow = Mathf.Max(1, Mathf.CeilToInt(camp.width / 1.1f));
-        for (int n = 0; n < camp.count; n++)
+        int campCount = GameManager.Instance.Level.Harder(camp.count);   // harder levels: bigger camps
+        for (int n = 0; n < campCount; n++)
         {
             Wasp wasp = GetPool(camp.wasp).Get();
             activeWasps.Add(wasp);
@@ -72,7 +73,7 @@ public class WaspSpawner : MonoBehaviour
     {
         nextBigWave += tuning.bigWaveInterval;
         WaspData data = activeWaves[0].wasp;
-        int count = tuning.bigWaveBase + game.Level.levelNumber;
+        int count = game.Level.Harder(tuning.bigWaveBase + game.Level.levelNumber);
         for (int n = 0; n < count; n++)
         {
             Wasp wasp = GetPool(data).Get();
@@ -110,7 +111,8 @@ public class WaspSpawner : MonoBehaviour
     private float SpeedMultiplier()
     {
         float m = 1f + tuning.speedPerUpgrade * PlayerStats.TotalUpgradeLevels + tuning.rampSpeedStep * rampStep;
-        return Mathf.Min(m, tuning.maxSpeedMultiplier);
+        float levelBonus = 1f + 0.5f * GameManager.Instance.Level.difficultyBonus;   // half the level bonus as extra speed
+        return Mathf.Min(m, tuning.maxSpeedMultiplier) * levelBonus;
     }
 
     // +1 health for every upgradesPerExtraHealth upgrade levels the player owns.

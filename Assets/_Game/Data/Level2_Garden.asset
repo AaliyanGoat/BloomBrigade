@@ -19,6 +19,7 @@ MonoBehaviour:
   skybox: {fileID: 0}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
+  difficultyBonus: 0
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 200

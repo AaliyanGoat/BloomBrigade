@@ -52,7 +52,7 @@ public class MarchController : MonoBehaviour
         foreach (HedgeSetup h in level.hedges)
         {
             Hedge hedge = Instantiate(hedgePrefab, new Vector3(0f, 0f, h.z), Quaternion.identity, transform);
-            hedge.Setup(h.health);
+            hedge.Setup(level.Harder(h.health));
             hedges.Add(hedge);
         }
         foreach (CampSetup c in level.camps)

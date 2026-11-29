@@ -11,7 +11,11 @@ public class LevelData : ScriptableObject
     public AudioClip music;                              // empty = the normal game music (boss levels use their own)
     public Material skybox;                              // empty = the scene's normal day sky
     public bool birdsong = true;
-    public Material laneMaterial;                        // ground of the fighting lane (empty = the normal grass)                         // daytime ambience (off on the night boss levels)
+    public Material laneMaterial;
+    [Range(0f, 0.5f)] public float difficultyBonus;      // 0.1 = 10% harder: nest, hedges, camps, wave speed and wasp speed
+
+    // A number made harder by this level's difficulty bonus (e.g. nest health 300 at +10% = 330).
+    public int Harder(int value) => Mathf.RoundToInt(value * (1f + difficultyBonus));                        // ground of the fighting lane (empty = the normal grass)                         // daytime ambience (off on the night boss levels)
     public Color sunColor = new Color(1f, 0.95f, 0.86f); // boss levels use a dim, blue "moonlight"
     public float sunIntensity = 1.25f;
     public int nestHealth = 100;
