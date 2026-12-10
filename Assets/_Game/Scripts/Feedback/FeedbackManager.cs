@@ -224,6 +224,76 @@ public class FeedbackManager : MonoBehaviour
         if (Mathf.Approximately(Time.timeScale, timeScale)) Time.timeScale = 1f;
     }
 
+    // Honey pot levels: a pot pops up (soft sound), and bursts when tapped.
+    public void HoneyPotAppears(Vector3 position) => sfx.Play(flowerOpen);
+
+    public void HoneyPotBurst(Vector3 position, int bees)
+    {
+        sfx.Play(flowerPop);
+        fx.Petals(position, new Color(1f, 0.78f, 0.15f));
+        fx.Kill(position);
+        PopText(position, $"+{bees} BEES!", honeyColor);
+        cameraShake.Shake(0.1f, 0.06f);
+    }
+
+    // A bee bounced off a mushroom: a boing, but not more often than every 0.08 s (many bees hit at once).
+    private float nextBoing;
+    public void MushroomBounce(Vector3 position)
+    {
+        if (Time.time < nextBoing) return;
+        nextBoing = Time.time + 0.08f;
+        sfx.Play(flowerPop, firePitchJitter);
+    }
+
+    // ---------- Wasp Empress (Level 15) ----------
+    private float nextBlock;
+    // A bee hit a shield (hers or the nest's): a spark, not more often than every 0.1 s.
+    public void ShieldBlock(Vector3 position)
+    {
+        if (Time.time < nextBlock) return;
+        nextBlock = Time.time + 0.1f;
+        fx.Muzzle(position);
+    }
+
+    public void EmpressArrives()
+    {
+        sfx.Play(boom);
+        cameraShake.Shake(0.5f, 0.3f);
+        if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(6f);
+        if (Banner != null) Banner.ShowMessage("THE WASP EMPRESS!", "The nest is shielded while she lives. Bring her down!", true);
+    }
+
+    public void EmpressSummons(Vector3 position)
+    {
+        fx.Shock(position);
+        sfx.Play(queenReady, firePitchJitter);
+    }
+
+    public void EmpressShield(Vector3 position)
+    {
+        sfx.Play(boom);
+        fx.Shock(position);
+        HitStop(0.3f, 0.5f);
+        if (Banner != null) Banner.ShowMessage("SHE RAISED A SHIELD!", "Only the Queen Bee or a Bomber Bee can break it!", true);
+    }
+
+    public void EmpressShieldBroken(Vector3 position)
+    {
+        sfx.Play(boom);
+        fx.Petals(position, new Color(0.8f, 0.5f, 1f));
+        cameraShake.Shake(0.35f, 0.2f);
+        if (Banner != null) Banner.ShowMessage("SHIELD BROKEN!", "Now finish her!", true);
+    }
+
+    public void EmpressDefeated(Vector3 position, int honey)
+    {
+        sfx.Play(winJingle);
+        fx.Petals(position, new Color(1f, 0.8f, 0.2f));
+        cameraShake.Shake(0.6f, 0.35f);
+        PopText(position, $"+{honey} honey", honeyColor);
+        if (Banner != null) Banner.ShowMessage("EMPRESS DEFEATED!", "The nest shield is down - finish the nest!", true);
+    }
+
     // A Lucky Bloom bonus flower appeared.
     public void LuckyBloom(Vector3 position, int value, bool announce)
     {

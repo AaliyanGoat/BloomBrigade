@@ -14,6 +14,7 @@ public class Bee : MonoBehaviour
     private Wasp target;
     private float nextTargetTime;
     private float speedMultiplier = 1f;   // 1.8 inside a honey stream
+    private float pushX;                  // sideways kick from a bounce mushroom, fades out
     private int hitsLeft = 1;             // Armored Bees take 3 wasp hits
     private Renderer[] renderers;
     private MaterialPropertyBlock tint;
@@ -57,6 +58,7 @@ public class Bee : MonoBehaviour
         target = null;
         nextTargetTime = 0f;
         speedMultiplier = 1f;
+        pushX = 0f;
         transform.position = position;
         body.position = position;
         body.linearVelocity = Vector3.forward * owner.BeeSpeed;
@@ -103,6 +105,13 @@ public class Bee : MonoBehaviour
     {
         IsRoyal = false;
         ApplyLook();
+    }
+
+    // Bounce mushroom: kick the bee sideways, away from the mushroom's centre.
+    public void Bounce(float awayDirection, float strength)
+    {
+        pushX = Mathf.Sign(awayDirection) * strength;
+        target = null;
     }
 
     public bool HasUsed(Component gate) => usedGates.Contains(gate);
@@ -163,6 +172,13 @@ public class Bee : MonoBehaviour
                 side = Mathf.Clamp(dx / timeLeft, -tuning.beeNestHomingSpeed, tuning.beeNestHomingSpeed);
             }
         }
+        // Bounce and wind: a bounced bee flies its new diagonal instead of steering; wind adds a drift.
+        if (Mathf.Abs(pushX) > 0.5f) side = pushX;
+        pushX = Mathf.MoveTowards(pushX, 0f, 3f * Time.fixedDeltaTime);
+        side += WindGusts.X;
+        // Never fly out over the lane walls.
+        if ((body.position.x > 3.6f && side > 0f) || (body.position.x < -3.6f && side < 0f)) side = 0f;
+
         // Split lane: never steer into a wall; stay inside the path this bee is in.
         if (LaneDividers.TryGetPath(body.position.z, body.position.x, out float pathMin, out float pathMax))
         {
@@ -209,6 +225,7 @@ public class Bee : MonoBehaviour
 
         if (other.TryGetComponent(out BaseHealth nest) && nest.DamagedByBees)
         {
+            if (nest.Invulnerable) { FeedbackManager.Instance.ShieldBlock(transform.position); Despawn(); return; }   // nest shield: bounce off
             int damage = Kind == BeeKind.Armored ? SpecialBees.ArmoredNestDamage
                        : Kind == BeeKind.Bomber ? SpecialBees.BomberNestDamage : spawner.Tuning.beeDamage;
             nest.TakeDamage(damage);

@@ -43,7 +43,7 @@ public class WaspSpawner : MonoBehaviour
         for (int i = 0; i < waves.Count; i++)
         {
             if (game.ElapsedTime < nextWaveTimes[i]) continue;
-            int count = WaveSize(waves[i].count);
+            int count = waves[i].wasp.health >= 100 ? waves[i].count : WaveSize(waves[i].count);   // a boss is never doubled
             for (int n = 0; n < count; n++) SpawnWasp(waves[i].wasp);
             nextWaveTimes[i] += waves[i].interval / (1f + game.Level.difficultyBonus);   // harder levels: waves come sooner
         }

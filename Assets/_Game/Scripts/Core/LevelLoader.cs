@@ -14,6 +14,9 @@ public class LevelLoader : MonoBehaviour
     [SerializeField] private BeeSpawner beeSpawner;     // flowers ask it for bonus bees
     [SerializeField] private HoneyCounter honeyCounter; // the honey drop pays into it
     [SerializeField] private Material dividerMaterial;  // same wood as the lane walls
+    [SerializeField] private GameObject mushroomModel;  // bounce mushroom look (Quaternius mushroom)
+
+    private bool night;   // night levels: every flower carries a soft light
 
     private readonly List<FlowerGate> flowers = new List<FlowerGate>();
     private readonly List<ThornGate> thorns = new List<ThornGate>();
@@ -24,7 +27,9 @@ public class LevelLoader : MonoBehaviour
     // Creates every object the level asks for, as children of this object.
     public void Build(LevelData level)
     {
+        night = level.night;
         LaneDividers.Set(level.dividers);
+        foreach (Vector3 p in level.bumpers) BuildBumper(p);
         foreach (DividerSetup d in level.dividers) BuildDivider(d);
 
         foreach (FlowerSetup setup in level.flowers) AddFlower(setup, 0f);
@@ -64,7 +69,34 @@ public class LevelLoader : MonoBehaviour
         if (LaneDividers.PathsAt(position.z) >= 3) flower.transform.localScale = new Vector3(0.8f, 1f, 1f);   // fit a narrow path
         flower.Setup(setup, beeSpawner);
         flowers.Add(flower);
+        if (night)
+        {
+            var glow = new GameObject("NightGlow").AddComponent<Light>();
+            glow.transform.SetParent(flower.transform, false);
+            glow.transform.localPosition = Vector3.up * 1.2f;
+            glow.type = LightType.Point; glow.range = 4.5f; glow.intensity = 3f;
+            glow.color = setup.type == GateType.Multiply && setup.value >= 3 ? new Color(1f, 0.8f, 0.3f) : new Color(1f, 0.5f, 0.8f);
+        }
         AddMover(flower.gameObject, setup.slideRange, setup.slideSpeed);
+    }
+
+    // A giant bounce mushroom: the model plus a trigger on the Zone layer (bees touch it, nothing else matters).
+    private void BuildBumper(Vector3 position)
+    {
+        var root = new GameObject("Mushroom");
+        root.transform.SetParent(transform, false);
+        root.transform.position = position;
+        root.layer = LayerMask.NameToLayer("Zone");
+        var col = root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 0.8f; col.center = Vector3.up * 0.5f;
+        Transform model = null;
+        if (mushroomModel != null)
+        {
+            model = Instantiate(mushroomModel, root.transform).transform;
+            model.localPosition = Vector3.zero;
+            model.localScale = Vector3.one * 2.4f;
+        }
+        var bumper = root.AddComponent<Bumper>();
+        bumper.SetModel(model);
     }
 
     private void AddThorn(ThornSetup setup, float zOffset)

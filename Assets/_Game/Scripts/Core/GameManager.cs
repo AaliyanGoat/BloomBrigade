@@ -21,7 +21,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private MarchController march;
     [SerializeField] private BaseHealth hive;
     [SerializeField] private BaseHealth nest;
-    [SerializeField] private Renderer laneFloor;   // its material changes per level (grass, cobblestone, leaves)
+    [SerializeField] private Renderer laneFloor;
+    [SerializeField] private WindGusts wind;              // Levels 11-15 mechanics (each switches itself off when unused)
+    [SerializeField] private HoneyPotSpawner honeyPots;
+    [SerializeField] private NightMood nightMood;   // its material changes per level (grass, cobblestone, leaves)
 
     public event Action<GameState> OnStateChanged;
 
@@ -54,6 +57,9 @@ public class GameManager : MonoBehaviour
         nestStartPosition = nest.transform.position;
         levelLoader.Build(Level);
         march.Build(Level);
+        if (wind != null) wind.Setup(Level);
+        if (honeyPots != null) honeyPots.Setup(Level);
+        if (nightMood != null) nightMood.Apply(Level);
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.PlayMusic(Level.music);   // boss levels have their own track
@@ -136,9 +142,11 @@ public class GameManager : MonoBehaviour
         hive.ResetForNewRun(Level.hiveHealth + PlayerStats.HiveHealthBonus);
         nest.ResetForNewRun(Level.Harder(Level.nestHealth));
         honeyCounter.ResetForNewRun();
+        if (honeyPots != null) honeyPots.ResetForNewRun();
         queenLauncher.ResetForNewRun();
         luckyBloom.ResetForNewRun();
         march.ResetForNewRun();   // after the wasp spawner, so camps are spawned into a clean lane
+        nest.Invulnerable = Level.nestLockedByBoss;   // Level 15: shielded until the Empress falls (set after the wasps are cleared)
         SetState(GameState.Ready);
     }
 
@@ -150,6 +158,9 @@ public class GameManager : MonoBehaviour
         StarsEarned = CountStars();
         EndRun(GameState.Won);
     }
+
+    // The Empress fell (or left the lane): the nest shield drops.
+    public void UnlockNest() => nest.Invulnerable = false;
 
     // Two-stage levels: the first nest fell. Slow motion on the shattering nest, the lane is cleared,
     // the hive and camera glide up to stage 2, the nest rebuilds there, and stage 2's waves begin.

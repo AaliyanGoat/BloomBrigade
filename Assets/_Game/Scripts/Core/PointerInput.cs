@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Reads the mouse or a finger through the new Input System (Pointer covers both).
@@ -16,6 +16,10 @@ public static class PointerInput
     // True every frame the finger / mouse button is held.
     public static bool IsHeld =>
         Pointer.current != null && Pointer.current.press.isPressed;
+
+    // Screen position of the pointer in pixels (used to tap honey pots).
+    public static Vector2 ScreenPosition =>
+        Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
 
     // Screen X position of the pointer in pixels.
     public static float ScreenX =>

@@ -35,6 +35,14 @@ public class LevelData : ScriptableObject
 
     public List<WaveSetup> waves = new List<WaveSetup>();
 
+    [Header("Levels 11-15 mechanics")]
+    public bool honeyPots;                               // golden pots appear; tap one for +5 bees
+    public bool wind;                                    // gusts push bees left or right
+    public float windStrength = 2.2f;                    // sideways speed of a full gust
+    public List<Vector3> bumpers = new List<Vector3>();  // giant mushrooms that bounce bees sideways
+    public bool night;                                   // dark lane, fireflies, glowing flowers
+    public bool nestLockedByBoss;                        // the nest is shielded until the Wasp Empress falls
+
     [Header("Two stages: after the first nest falls, the hive moves up to a second nest")]
     public bool twoStages;
     public float stage2Distance = 46f;                                   // how far the hive and nest move up

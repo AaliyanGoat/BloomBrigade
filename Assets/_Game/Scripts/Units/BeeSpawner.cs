@@ -98,6 +98,19 @@ public class BeeSpawner : MonoBehaviour
         return true;
     }
 
+    // A tapped honey pot: "count" bees appear around it and fly on from there.
+    public void SpawnBeesAt(Vector3 position, int count, float spread = 0.8f)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 p = position;
+            p.y = 0.5f;
+            p.x = Mathf.Clamp(p.x + Random.Range(-spread, spread), -laneHalfWidth, laneHalfWidth);
+            p.z += Random.Range(-0.4f, 0.4f);
+            SpawnBee(p);
+        }
+    }
+
     // Called by Bee.Despawn: back into the pool.
     public void Release(Bee bee)
     {

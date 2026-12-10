@@ -25,11 +25,13 @@ public class Wasp : MonoBehaviour
     private Renderer[] bodyRenderers;      // flashed white, then glowing red, while it dies
     private MaterialPropertyBlock flash;
     private Transform cracks;              // glowing crack quad shown just before the shatter
+    private EmpressBoss boss;              // only the Wasp Empress has this
 
     // Cache the Rigidbody and the rest pose once.
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        boss = GetComponent<EmpressBoss>();
         restScale = transform.localScale;
         restRotation = transform.rotation;
         var list = new System.Collections.Generic.List<Renderer>();
@@ -66,6 +68,7 @@ public class Wasp : MonoBehaviour
         body.position = position;
         flySpeed = data.speed * speedMultiplier;
         body.linearVelocity = Vector3.back * flySpeed;
+        if (boss != null) boss.Begin(health);
     }
 
     // Honey streams slow wasps down while they are inside (1 = normal speed).
@@ -89,11 +92,14 @@ public class Wasp : MonoBehaviour
     public bool TakeHit()
     {
         if (isDead) return false;
+        if (boss != null && boss.Shielded) { FeedbackManager.Instance.ShieldBlock(transform.position); return true; }   // the bee is spent, no damage
         health--;
+        if (boss != null && health > 0) boss.HealthChanged(health);
         if (health <= 0)
         {
             FeedbackManager.Instance.WaspKilled(transform.position);
             if (data.health >= 3) FeedbackManager.Instance.ToughKill(transform.position);   // Soldier, Elite, Giant: real slow motion
+            if (boss != null) boss.Defeated();
             KnockedOut();
             return true;
         }
@@ -106,6 +112,22 @@ public class Wasp : MonoBehaviour
     public void Knockout()
     {
         if (isDead) return;
+        if (boss != null)
+        {
+            // The Empress is not knocked out in one go: the Queen or a Bomber breaks her shield or hits hard.
+            int damage = boss.HeavyHit();
+            FeedbackManager.Instance.QueenShock(transform.position);
+            if (damage <= 0) return;
+            health -= damage;
+            if (healthLabel != null) healthLabel.Show(health);
+            if (hitPunch != null) hitPunch.Punch();
+            if (health > 0) { boss.HealthChanged(health); return; }
+            FeedbackManager.Instance.WaspKilled(transform.position);
+            FeedbackManager.Instance.ToughKill(transform.position);
+            boss.Defeated();
+            KnockedOut();
+            return;
+        }
         FeedbackManager.Instance.BeeMeetsWasp(transform.position);
         FeedbackManager.Instance.WaspKilled(transform.position);
         FeedbackManager.Instance.QueenShock(transform.position);
@@ -203,6 +225,7 @@ public class Wasp : MonoBehaviour
     // Stop and go back to the pool (only once).
     public void Despawn()
     {
+        if (boss != null) boss.Gone();
         if (isDead) return;
         isDead = true;
         body.linearVelocity = Vector3.zero;

@@ -24,6 +24,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a8409d0b762a4494eafb6c78c6e6f141, type: 2}
   - {fileID: 11400000, guid: 603b0d64601906e45a9602f293eea4b3, type: 2}
   - {fileID: 11400000, guid: 976a4d908c8845443b3c38ec69f4fde2, type: 2}
+  - {fileID: 11400000, guid: fb3f45da74a4b384782dcf1798004853, type: 2}
+  - {fileID: 11400000, guid: e0e2acdf86a46fe428859eabe52fed4c, type: 2}
+  - {fileID: 11400000, guid: cd21e2e50bb4d9c47888294150f90893, type: 2}
+  - {fileID: 11400000, guid: 4c94b1d7365f5cf49b0601241d8e8da8, type: 2}
+  - {fileID: 11400000, guid: bc8e3355bf4b21640949be8017f95d09, type: 2}
   fireRate: {fileID: 11400000, guid: 1505edfce5a23c3429f50b23fbc8afe0, type: 2}
   hiveHealth: {fileID: 11400000, guid: cdf21b49312818947979764fb0b8a648, type: 2}
   bloom: {fileID: 11400000, guid: bb0364ee58b256641a8a02cebdd33663, type: 2}
