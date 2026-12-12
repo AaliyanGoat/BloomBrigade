@@ -17,6 +17,7 @@ MonoBehaviour:
   hint: Three paths, then a second stage! Spread your bees, use the log, and save the Queen for stage 2's Elite wasps.
   music: {fileID: 0}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 5f8800a4540dcc04b9cd33368de836b8, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
   difficultyBonus: 0.1125
@@ -81,6 +82,12 @@ MonoBehaviour:
     count: 2
     interval: 14
     firstDelay: 12
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 1
   stage2Distance: 46
   stage2NestHealth: 380

@@ -24,7 +24,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Renderer laneFloor;
     [SerializeField] private WindGusts wind;              // Levels 11-15 mechanics (each switches itself off when unused)
     [SerializeField] private HoneyPotSpawner honeyPots;
-    [SerializeField] private NightMood nightMood;   // its material changes per level (grass, cobblestone, leaves)
+    [SerializeField] private NightMood nightMood;
+    [SerializeField] private Butterflies butterflies;     // living world (daytime only)
+    [SerializeField] private BirdFlocks birds;   // its material changes per level (grass, cobblestone, leaves)
 
     public event Action<GameState> OnStateChanged;
 
@@ -59,13 +61,16 @@ public class GameManager : MonoBehaviour
         march.Build(Level);
         if (wind != null) wind.Setup(Level);
         if (honeyPots != null) honeyPots.Setup(Level);
-        if (nightMood != null) nightMood.Apply(Level);
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.PlayMusic(Level.music);   // boss levels have their own track
             AudioManager.Instance.SetAmbience(Level.birdsong);
         }
         ApplyLevelMood();
+        if (nightMood != null) nightMood.Apply(Level);   // after the time of day, so night levels end up darker
+        bool daytime = !Level.night && (Level.timeOfDay == null || !Level.timeOfDay.isNight);
+        if (butterflies != null) butterflies.Setup(daytime);
+        if (birds != null) birds.Setup(daytime);
         ResetRun();
     }
 
@@ -111,6 +116,8 @@ public class GameManager : MonoBehaviour
     // Sky and sunlight for this level (boss levels are at night).
     private void ApplyLevelMood()
     {
+        if (laneFloor != null && Level.laneMaterial != null) laneFloor.sharedMaterial = Level.laneMaterial;
+        if (Level.timeOfDay != null) { Level.timeOfDay.Apply(); return; }   // the journey through the day
         if (Level.skybox != null) RenderSettings.skybox = Level.skybox;
         if (Level.laneMaterial != null && laneFloor != null) laneFloor.sharedMaterial = Level.laneMaterial;
         Light sun = RenderSettings.sun;

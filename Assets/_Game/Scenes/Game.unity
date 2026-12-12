@@ -7867,6 +7867,55 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 270b0e18e8fc1d64cb027ad67abe06db, type: 3}
   m_PrefabInstance: {fileID: 94838126}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &102936976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 102936977}
+  - component: {fileID: 102936978}
+  m_Layer: 0
+  m_Name: BirdFlocks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &102936977
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102936976}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 154351314}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &102936978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102936976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d1950cb21fb04246a4240734b40fdf8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BirdFlocks
+  birds: 5
+  everySeconds: {x: 12, y: 22}
+  speed: 7
+  height: 8
+  birdSize: 0.55
 --- !u!1001 &103887165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9462,6 +9511,56 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1a0fb4926d8a39f4098f27934dc6dcfb, type: 3}
   m_PrefabInstance: {fileID: 152417728}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &154351312
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 154351314}
+  - component: {fileID: 154351313}
+  m_Layer: 0
+  m_Name: LivingWorld
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &154351313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154351312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff61f8b9a59741e42a9d4f880bdfd22c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrassSway
+  decorRoot: {fileID: 1696243628}
+  swayDegrees: 6
+  swaySpeed: 1.6
+  windDegreesPerUnit: 9
+--- !u!4 &154351314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 154351312}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 808660249}
+  - {fileID: 102936977}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &155214703
 GameObject:
   m_ObjectHideFlags: 0
@@ -35110,6 +35209,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1a0fb4926d8a39f4098f27934dc6dcfb, type: 3}
   m_PrefabInstance: {fileID: 806836353}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &808660248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 808660249}
+  - component: {fileID: 808660250}
+  m_Layer: 0
+  m_Name: Butterflies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &808660249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808660248}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 154351314}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &808660250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808660248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e97d7c1fd90dea34087f2f3dc33e4531, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Butterflies
+  count: 14
+  speed: 1.6
+  colors:
+  - {r: 1, g: 0.85, b: 0.3, a: 1}
+  - {r: 1, g: 0.55, b: 0.75, a: 1}
+  - {r: 0.6, g: 0.8, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.85, g: 0.6, b: 1, a: 1}
+  - {r: 1, g: 0.6, b: 0.3, a: 1}
 --- !u!1001 &808721663
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42441,6 +42593,8 @@ MonoBehaviour:
   wind: {fileID: 356202791}
   honeyPots: {fileID: 891047855}
   nightMood: {fileID: 1490734081}
+  butterflies: {fileID: 808660250}
+  birds: {fileID: 102936978}
 --- !u!4 &1035748556
 Transform:
   m_ObjectHideFlags: 0
@@ -82701,3 +82855,4 @@ SceneRoots:
   - {fileID: 891047856}
   - {fileID: 1490734082}
   - {fileID: 1444801562}
+  - {fileID: 154351314}

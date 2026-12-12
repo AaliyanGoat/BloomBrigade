@@ -17,6 +17,7 @@ MonoBehaviour:
   hint: Two stages of wind, bouncy mushrooms and honey pots. Use the mushrooms to reach the side flowers!
   music: {fileID: 8300000, guid: 9a632602b0be34b499bb579d8576d9ba, type: 3}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 63d170d06dc2ce54989b8290052b59c6, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
   difficultyBonus: 0.19

@@ -17,9 +17,10 @@ MonoBehaviour:
   hint: Two stages! Knock down the first nest, then the hive moves up to a bigger one. Flowers wilt when their petals run out - switch flowers!
   music: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 02ab953bcc464b444850dc54a6937135, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
-  difficultyBonus: 0
+  difficultyBonus: 0.02
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 200
@@ -61,6 +62,12 @@ MonoBehaviour:
     count: 2
     interval: 6
     firstDelay: 4
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 1
   stage2Distance: 46
   stage2NestHealth: 260

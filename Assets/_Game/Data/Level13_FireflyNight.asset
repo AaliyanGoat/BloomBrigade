@@ -17,6 +17,7 @@ MonoBehaviour:
   hint: Night falls. The flowers glow and fireflies light the way - watch for wasps in the dark, and tap the glowing honey pots!
   music: {fileID: 8300000, guid: dd88dacdb5a0ca849a1b97fd57da2d3a, type: 3}
   skybox: {fileID: 2100000, guid: 805095dec49e0b34cb91600677c99426, type: 2}
+  timeOfDay: {fileID: 11400000, guid: 400aef0ce603cde48b105fb809500cfd, type: 2}
   birdsong: 0
   laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
   difficultyBonus: 0.18

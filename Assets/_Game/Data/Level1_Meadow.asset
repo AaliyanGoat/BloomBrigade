@@ -19,6 +19,7 @@ MonoBehaviour:
     Shoot through the x2 flower to double your bees!'
   music: {fileID: 0}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 02ab953bcc464b444850dc54a6937135, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 0}
   difficultyBonus: 0
@@ -56,6 +57,12 @@ MonoBehaviour:
     count: 3
     interval: 4
     firstDelay: 2
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 0
   stage2Distance: 46
   stage2NestHealth: 300

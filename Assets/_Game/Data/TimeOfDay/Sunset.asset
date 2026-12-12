@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8093145d3c93d044cb3db5a43002f011, type: 3}
+  m_Name: Sunset
+  m_EditorClassIdentifier: Assembly-CSharp::TimeOfDay
+  isNight: 0
+  skybox: {fileID: 2100000, guid: e35c45df81761b94caac54e5ce93fa50, type: 2}
+  sunColor: {r: 1, g: 0.55, b: 0.3, a: 1}
+  sunIntensity: 1.15
+  sunElevation: 15
+  sunYaw: 250
+  ambientIntensity: 0.75
+  fog: 1
+  fogColor: {r: 1, g: 0.62, b: 0.45, a: 1}
+  fogDensity: 0.006
+  colorFilter: {r: 1, g: 0.78, b: 0.6, a: 1}

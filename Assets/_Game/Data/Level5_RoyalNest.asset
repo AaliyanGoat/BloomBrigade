@@ -17,9 +17,10 @@ MonoBehaviour:
   hint: Boss level! Save your Queen Bee for the Giant wasp.
   music: {fileID: 8300000, guid: 2480fa7a410ef4b44add9182074301df, type: 3}
   skybox: {fileID: 2100000, guid: 805095dec49e0b34cb91600677c99426, type: 2}
+  timeOfDay: {fileID: 11400000, guid: 400aef0ce603cde48b105fb809500cfd, type: 2}
   birdsong: 0
   laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
-  difficultyBonus: 0
+  difficultyBonus: 0.08
   sunColor: {r: 0.62, g: 0.72, b: 1, a: 1}
   sunIntensity: 0.85
   nestHealth: 600
@@ -81,6 +82,12 @@ MonoBehaviour:
     count: 2
     interval: 6
     firstDelay: 3
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 0
   stage2Distance: 46
   stage2NestHealth: 300

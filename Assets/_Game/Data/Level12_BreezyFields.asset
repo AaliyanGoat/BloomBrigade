@@ -17,6 +17,7 @@ MonoBehaviour:
   hint: Wind gusts push your bees sideways - aim against the arrows. Bees that hit the giant mushroom bounce into the side flowers!
   music: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 63d170d06dc2ce54989b8290052b59c6, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
   difficultyBonus: 0.17

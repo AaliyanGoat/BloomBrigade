@@ -17,9 +17,10 @@ MonoBehaviour:
   hint: 'The lane splits in two! Pick a side: x2 on the left, +5 on the right. The thorn gate removes every second bee - aim around it.'
   music: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 02ab953bcc464b444850dc54a6937135, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: a4dc78715dfa4e741883952490d6cd43, type: 2}
-  difficultyBonus: 0
+  difficultyBonus: 0.06
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 350
@@ -71,6 +72,12 @@ MonoBehaviour:
     count: 2
     interval: 6
     firstDelay: 3
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 0
   stage2Distance: 46
   stage2NestHealth: 300

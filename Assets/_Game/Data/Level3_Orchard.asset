@@ -19,9 +19,10 @@ MonoBehaviour:
     Cut through the grass and clear each wasp camp to move on.'
   music: {fileID: 0}
   skybox: {fileID: 0}
+  timeOfDay: {fileID: 11400000, guid: 02ab953bcc464b444850dc54a6937135, type: 2}
   birdsong: 1
   laneMaterial: {fileID: 2100000, guid: dd450dfbb5daaec47a6371032a8075d0, type: 2}
-  difficultyBonus: 0
+  difficultyBonus: 0.04
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 200
@@ -71,6 +72,12 @@ MonoBehaviour:
     count: 0
     interval: 999
     firstDelay: 999
+  honeyPots: 0
+  wind: 0
+  windStrength: 2.2
+  bumpers: []
+  night: 0
+  nestLockedByBoss: 0
   twoStages: 0
   stage2Distance: 46
   stage2NestHealth: 300
