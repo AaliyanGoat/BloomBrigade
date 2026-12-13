@@ -29284,7 +29284,7 @@ MonoBehaviour:
   priority: 1
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: e7301057ebe26174cbe7bcb98cca48cb, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 39da82ac25976664199f464480c0e40c, type: 2}
 --- !u!4 &674535010
 Transform:
   m_ObjectHideFlags: 0
@@ -73694,7 +73694,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.75
+    m_Strength: 0.85
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2

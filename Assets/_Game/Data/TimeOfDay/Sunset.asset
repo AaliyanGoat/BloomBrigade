@@ -15,10 +15,10 @@ MonoBehaviour:
   isNight: 0
   skybox: {fileID: 2100000, guid: e35c45df81761b94caac54e5ce93fa50, type: 2}
   sunColor: {r: 1, g: 0.55, b: 0.3, a: 1}
-  sunIntensity: 1.15
+  sunIntensity: 1.35
   sunElevation: 15
   sunYaw: 250
-  ambientIntensity: 0.75
+  ambientIntensity: 0.9
   fog: 1
   fogColor: {r: 1, g: 0.62, b: 0.45, a: 1}
   fogDensity: 0.006
