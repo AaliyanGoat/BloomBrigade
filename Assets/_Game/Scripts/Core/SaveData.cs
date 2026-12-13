@@ -15,6 +15,9 @@ public class SaveData
     public List<string> ownedSkins = new List<string>(); // bought skins (the classic ones are always owned)
     public string beeSkin = "bee_classic";               // equipped skins
     public string hiveSkin = "hive_classic";
+    public bool highGraphics = true;                     // Settings > Graphics: High / Low
+    public bool storySeen;                               // the Queen's intro plays once, on the first Level 1
+    public bool endingSeen;                              // her thank-you plays once, after the Empress falls
 }
 
 // How far one mission is, and whether its honey was already claimed.

@@ -86,7 +86,7 @@ public class GameManager : MonoBehaviour
     {
         bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         bool tapped = (PointerInput.PressedThisFrame && !overUI) || KeyboardInput.FirePressedThisFrame;
-        if (State == GameState.Ready && tapped)
+        if (State == GameState.Ready && tapped && !GuideUI.Blocking)   // not while the Queen tells the story
             SetState(GameState.Playing);
         else if (State == GameState.Playing)
             ElapsedTime += Time.deltaTime;

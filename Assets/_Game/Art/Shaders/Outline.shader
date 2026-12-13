@@ -21,6 +21,7 @@ Shader "BloomBrigade/Outline"
             Tags { "LightMode" = "SRPDefaultUnlit" }
             Cull Front
             ZWrite On
+            Offset 2, 8   // sit just behind the model, so thin two-sided parts (wings, legs) are not covered by it
 
             HLSLPROGRAM
             #pragma vertex vert

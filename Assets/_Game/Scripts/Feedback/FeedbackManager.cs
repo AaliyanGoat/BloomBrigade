@@ -150,7 +150,7 @@ public class FeedbackManager : MonoBehaviour
     {
         sfx.Play(boom);
         cameraShake.Shake(0.15f, 0.08f);
-        if (Banner != null) Banner.ShowMessage("ELITE WASPS!", "Red armour - 6 hits each. Send the Queen or a Bomber Bee!", true);
+        if (Banner != null) Banner.ShowMessage("ELITE WASPS!", "Red armour, 6 hits each - send me in, or a Bomber Bee!", true, true);
     }
 
     // The nest is hurt badly and sends out a swarm: boom, shake and a warning banner.
@@ -162,7 +162,7 @@ public class FeedbackManager : MonoBehaviour
         fx.Shock(position);
         if (Banner != null)
             Banner.ShowMessage(lastStand ? "LAST STAND!" : "THE NEST IS ANGRY!",
-                lastStand ? "The nest throws everything it has - finish it!" : "It sends out a swarm - hold the line!", true);
+                lastStand ? "It throws everything it has - finish it!" : "It is sending a swarm - hold the line!", true, true);
     }
 
     // A mission was finished during play: a banner tells the player to claim it in the menu.
@@ -178,7 +178,7 @@ public class FeedbackManager : MonoBehaviour
         sfx.Play(winJingle);
         cameraShake.Shake(0.4f, 0.25f);
         fx.Petals(nestPosition, new Color(1f, 0.8f, 0.2f));
-        if (Banner != null) Banner.ShowMessage("STAGE 1 CLEAR!", "Moving up to the next nest...", true);
+        if (Banner != null) Banner.ShowMessage("STAGE 1 CLEAR!", "Well done! On to the next nest...", true, true);
     }
 
     // Two-stage levels: the second stage begins.
@@ -186,7 +186,7 @@ public class FeedbackManager : MonoBehaviour
     {
         sfx.Play(boom);
         if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(5f);
-        if (Banner != null) Banner.ShowMessage("STAGE 2!", "A bigger nest - knock it down to win!", true);
+        if (Banner != null) Banner.ShowMessage("STAGE 2!", "A bigger nest - knock it down to win!", true, true);
     }
 
     // The end of a wasp's knock-out: it bursts into pieces with a star pop.
@@ -225,7 +225,12 @@ public class FeedbackManager : MonoBehaviour
     }
 
     // Honey pot levels: a pot pops up (soft sound), and bursts when tapped.
-    public void HoneyPotAppears(Vector3 position) => sfx.Play(flowerOpen);
+    public void HoneyPotAppears(Vector3 position)
+    {
+        sfx.Play(flowerOpen);
+        if (Banner != null && GuideUI.Instance != null && GuideUI.Instance.Once("pot"))
+            Banner.ShowMessage("HONEY POT!", "Tap it quick - it frees 5 bees!", false, true);
+    }
 
     public void HoneyPotBurst(Vector3 position, int bees)
     {
@@ -243,6 +248,8 @@ public class FeedbackManager : MonoBehaviour
         if (Time.time < nextBoing) return;
         nextBoing = Time.time + 0.08f;
         sfx.Play(flowerPop, firePitchJitter);
+        if (Banner != null && GuideUI.Instance != null && GuideUI.Instance.Once("mushroom"))
+            Banner.ShowMessage("BOING!", "The mushrooms bounce my bees toward the side flowers!", false, true);
     }
 
     // ---------- Wasp Empress (Level 15) ----------
@@ -260,7 +267,7 @@ public class FeedbackManager : MonoBehaviour
         sfx.Play(boom);
         cameraShake.Shake(0.5f, 0.3f);
         if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(6f);
-        if (Banner != null) Banner.ShowMessage("THE WASP EMPRESS!", "The nest is shielded while she lives. Bring her down!", true);
+        if (Banner != null) Banner.ShowMessage("THE WASP EMPRESS!", "There she is! Her nest is shielded while she lives - bring her down!", true, true);
     }
 
     public void EmpressSummons(Vector3 position)
@@ -274,7 +281,7 @@ public class FeedbackManager : MonoBehaviour
         sfx.Play(boom);
         fx.Shock(position);
         HitStop(0.3f, 0.5f);
-        if (Banner != null) Banner.ShowMessage("SHE RAISED A SHIELD!", "Only the Queen Bee or a Bomber Bee can break it!", true);
+        if (Banner != null) Banner.ShowMessage("SHE RAISED A SHIELD!", "Only my sting or a Bomber Bee can break it!", true, true);
     }
 
     public void EmpressShieldBroken(Vector3 position)
@@ -282,7 +289,7 @@ public class FeedbackManager : MonoBehaviour
         sfx.Play(boom);
         fx.Petals(position, new Color(0.8f, 0.5f, 1f));
         cameraShake.Shake(0.35f, 0.2f);
-        if (Banner != null) Banner.ShowMessage("SHIELD BROKEN!", "Now finish her!", true);
+        if (Banner != null) Banner.ShowMessage("SHIELD BROKEN!", "Now finish her!", true, true);
     }
 
     public void EmpressDefeated(Vector3 position, int honey)
@@ -291,7 +298,7 @@ public class FeedbackManager : MonoBehaviour
         fx.Petals(position, new Color(1f, 0.8f, 0.2f));
         cameraShake.Shake(0.6f, 0.35f);
         PopText(position, $"+{honey} honey", honeyColor);
-        if (Banner != null) Banner.ShowMessage("EMPRESS DEFEATED!", "The nest shield is down - finish the nest!", true);
+        if (Banner != null) Banner.ShowMessage("EMPRESS DEFEATED!", "Her shield is down - finish the nest!", true, true);
     }
 
     // A Lucky Bloom bonus flower appeared.
@@ -301,7 +308,7 @@ public class FeedbackManager : MonoBehaviour
         fx.Petals(position, new Color(1f, 0.8f, 0.15f));
         sfx.Play(queenReady);
         // The title font draws "x" like "h", so the multiplier goes in the second line.
-        if (announce && Banner != null) Banner.ShowMessage("LUCKY BLOOM!", $"x{value} bees - shoot through the golden flower, quick!");
+        if (announce && Banner != null) Banner.ShowMessage("LUCKY BLOOM!", $"Quick - fly through the golden flower for x{value} bees!", false, true);
     }
 
     // A big wave arrives: shake, boom and a warning banner.
@@ -310,7 +317,7 @@ public class FeedbackManager : MonoBehaviour
         cameraShake.Shake(0.35f, 0.2f);
         if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(5f);
         sfx.Play(boom);
-        if (Banner != null) Banner.ShowMessage("BIG WAVE!", "A swarm is coming - golden Lucky Blooms are here to help!", true);
+        if (Banner != null) Banner.ShowMessage("BIG WAVE!", "A swarm is coming! Fly through the golden Lucky Blooms!", true, true);
     }
 
     public BannerUI Banner { get; set; }   // set by BannerUI so prefabs can reach it

@@ -34,6 +34,9 @@ public class HudController : MonoBehaviour
     {
         beeCountText.text = "Bees " + beeSpawner.ActiveCount;
         timerText.text = FormatTime(GameManager.Instance.ElapsedTime);
+        // Hidden while the Queen tells her story (a tap then means "go on", not "start").
+        bool showTap = GameManager.Instance.State == GameState.Ready && !GuideUI.Blocking;
+        if (tapToStart.activeSelf != showTap) tapToStart.SetActive(showTap);
     }
 
     // "Tap to start" only in the Ready state.

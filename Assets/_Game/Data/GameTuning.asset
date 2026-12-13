@@ -23,7 +23,7 @@ MonoBehaviour:
   beeSpeed: 6
   beeDamage: 1
   maxActiveBees: 500
-  poolPrewarm: 200
+  poolPrewarm: 500
   beeDespawnZ: 41
   beeSeekAhead: 6
   beeSeekWidth: 2.2

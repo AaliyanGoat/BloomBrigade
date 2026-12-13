@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 // Big message in the middle of the screen: the level intro (name + hint) while Ready,
@@ -12,9 +12,10 @@ public class BannerUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI title;
     [SerializeField] private TextMeshProUGUI body;
     [SerializeField] private float messageTime = 2f;
+    [SerializeField] private GameObject queenPortrait;   // shown when the Queen Bee is the one speaking
 
     [Header("Compact (during play)")]
-    [SerializeField] private float compactY = -615f;                       // centre of the screen = 0
+    [SerializeField] private float compactY = -595f;                       // centre of the screen = 0
     [SerializeField] private Vector2 compactSize = new Vector2(860f, 124f);
     [SerializeField] private float compactTitleSize = 40f, compactBodySize = 26f;
 
@@ -53,25 +54,35 @@ public class BannerUI : MonoBehaviour
         if (state == GameState.Ready)
         {
             LevelData level = GameManager.Instance.Level;
-            Show($"Level {level.levelNumber}: {level.levelName}", level.hint, float.MaxValue, false);
+            // The Queen Bee guide says the hint herself; without her the banner shows it.
+            string hint = GuideUI.Instance != null ? "" : level.hint;
+            Show($"Level {level.levelNumber}: {level.levelName}", hint, float.MaxValue, false, false);
         }
         else banner.SetActive(false);
     }
 
     // Short message during play. An important one (e.g. "BIG WAVE!") is not replaced by a normal one
     // until it has been on screen for its full time.
-    public void ShowMessage(string heading, string text, bool important = false)
+    public void ShowMessage(string heading, string text, bool important = false, bool queen = false)
     {
         if (!important && importantUntil > Time.time) return;
         if (important) importantUntil = Time.time + messageTime;
-        Show(heading, text, messageTime, GameManager.Instance.State == GameState.Playing);
+        Show(heading, text, queen ? messageTime + 0.8f : messageTime, GameManager.Instance.State == GameState.Playing, queen);
     }
 
-    private void HandleRamp(int step) => Show("The wasps grow stronger!", $"Wave power {step + 1}", messageTime, true);
+    private void HandleRamp(int step) => Show("The wasps grow stronger!", $"Wave power {step + 1}", messageTime, true, false);
 
-    private void Show(string heading, string text, float duration, bool compact)
+    private void Show(string heading, string text, float duration, bool compact, bool queen)
     {
-        Layout(compact);
+        Layout(compact, !string.IsNullOrEmpty(text));
+        bool portrait = queen && compact && queenPortrait != null;
+        if (queenPortrait != null) queenPortrait.SetActive(portrait);
+        if (portrait)   // make room for her face on the left
+        {
+            titleRect.anchoredPosition += new Vector2(55f, 0f);
+            bodyRect.anchoredPosition += new Vector2(55f, 0f);
+            bodyRect.sizeDelta -= new Vector2(120f, 0f);
+        }
         title.text = heading;
         body.text = text;
         body.gameObject.SetActive(!string.IsNullOrEmpty(text));
@@ -80,12 +91,13 @@ public class BannerUI : MonoBehaviour
     }
 
     // Big intro layout, or the slim strip used during play.
-    private void Layout(bool compact)
+    private void Layout(bool compact, bool hasBody = true)
     {
         if (!compact)
         {
-            frame.anchoredPosition = bigPos; frame.sizeDelta = bigSize;
-            titleRect.anchoredPosition = bigTitlePos; title.fontSize = bigTitleSize;
+            frame.anchoredPosition = bigPos;
+            frame.sizeDelta = hasBody ? bigSize : new Vector2(bigSize.x, 140f);   // title only: a short banner
+            titleRect.anchoredPosition = hasBody ? bigTitlePos : Vector2.zero; title.fontSize = bigTitleSize;
             bodyRect.anchoredPosition = bigBodyPos; bodyRect.sizeDelta = bigBodySize; body.fontSize = bigBodyFont;
             return;
         }
