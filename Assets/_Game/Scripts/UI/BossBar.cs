@@ -18,7 +18,7 @@ public class BossBar : MonoBehaviour
         if (!root.activeSelf) { root.SetActive(true); shown = 1f; }
         float target = Mathf.Clamp01((float)boss.Health / boss.MaxHealth);
         shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime * 1.5f);
-        fill.localScale = new Vector3(shown, 1f, 1f);
+        HealthBar.SetAmount(fill, fill.GetComponent<UnityEngine.UI.Image>(), shown);
         label.text = boss.Shielded ? "WASP EMPRESS  -  SHIELD!" : $"WASP EMPRESS  {boss.Health} / {boss.MaxHealth}";
     }
 }

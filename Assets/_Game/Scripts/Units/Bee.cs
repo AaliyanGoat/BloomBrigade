@@ -65,6 +65,8 @@ public class Bee : MonoBehaviour
         if (trail != null) trail.Clear();   // start the trail at the muzzle, not where the bee was last time
     }
 
+    private static readonly Color NormalTrail = new Color(1f, 0.85f, 0.35f, 0.55f);
+
     // Special and Royal bees are bigger and tinted, so the player can spot them in the swarm.
     private void ApplyLook()
     {
@@ -85,7 +87,11 @@ public class Bee : MonoBehaviour
         if (trail != null)
         {
             if (!IsRoyal) trail.Clear();   // pooled bee: forget the old path (a bee turning Royal keeps its trail)
-            trail.emitting = tinted;
+            // Every bee leaves a glowing streak so the swarm reads clearly on any lane; normal bees a short,
+            // soft golden one, special and Royal bees a longer one in their colour.
+            if (!tinted) c = NormalTrail;
+            trail.emitting = true;
+            trail.time = tinted ? 0.35f : 0.18f;
             trail.startColor = c;
             trail.endColor = new Color(c.r, c.g, c.b, 0f);
         }

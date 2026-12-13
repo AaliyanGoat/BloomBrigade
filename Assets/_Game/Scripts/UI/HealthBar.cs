@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +19,7 @@ public class HealthBar : MonoBehaviour
     [SerializeField] private Color lowColor = new Color(1f, 0.2f, 0.15f);
 
     private RectTransform ghost;
-    private Image fillImage;
+    private Image fillImage, ghostImage;
     private Color normalColor;
     private float target = 1f, shown = 1f, ghostShown = 1f, ghostWait;
 
@@ -31,12 +31,23 @@ public class HealthBar : MonoBehaviour
         ghost = Instantiate(fill, fill.parent);
         ghost.name = "Ghost";
         ghost.SetSiblingIndex(fill.GetSiblingIndex());   // same parent, one step behind the fill
-        Image ghostImage = ghost.GetComponent<Image>();
+        ghostImage = ghost.GetComponent<Image>();
         if (ghostImage != null) ghostImage.color = new Color(1f, 1f, 1f, 0.85f);
     }
 
     private void OnEnable() { health.OnHealthChanged += Show; }
     private void OnDisable() { health.OnHealthChanged -= Show; }
+
+    // Show a 0-1 amount on a bar fill. A rounded (Sliced) fill changes its width so the round ends keep
+    // their shape (hidden when too short to draw); a plain fill is simply scaled on X.
+    public static void SetAmount(RectTransform bar, Image image, float amount)
+    {
+        amount = Mathf.Clamp01(amount);
+        if (image == null || image.type != Image.Type.Sliced) { bar.localScale = new Vector3(amount, 1f, 1f); return; }
+        bar.localScale = Vector3.one;
+        bar.anchorMax = new Vector2(amount, bar.anchorMax.y);
+        image.enabled = bar.rect.width > 4f;
+    }
 
     // New value. Going up (a new run) snaps at once; going down slides.
     private void Show(int current, int max)
@@ -55,8 +66,8 @@ public class HealthBar : MonoBehaviour
         if (ghostWait > 0f) ghostWait -= dt;
         else ghostShown = Mathf.MoveTowards(ghostShown, shown, ghostSpeed * dt);
 
-        fill.localScale = new Vector3(shown, 1f, 1f);
-        ghost.localScale = new Vector3(Mathf.Max(ghostShown, shown), 1f, 1f);
+        SetAmount(fill, fillImage, shown);
+        SetAmount(ghost, ghostImage, Mathf.Max(ghostShown, shown));
 
         if (fillImage == null) return;
         if (pulseWhenLow && target > 0f && target <= lowFraction)

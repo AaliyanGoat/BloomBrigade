@@ -69,6 +69,7 @@ public class GameManager : MonoBehaviour
         ApplyLevelMood();
         if (nightMood != null) nightMood.Apply(Level);   // after the time of day, so night levels end up darker
         bool daytime = !Level.night && (Level.timeOfDay == null || !Level.timeOfDay.isNight);
+        Shader.SetGlobalFloat("_BB_NightGlow", daytime ? 0f : 1f);   // enemy outlines glow on dark levels
         if (butterflies != null) butterflies.Setup(daytime);
         if (birds != null) birds.Setup(daytime);
         ResetRun();

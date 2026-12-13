@@ -19,7 +19,7 @@ public class QueenMeter : MonoBehaviour
     private void Show(float amount, bool isReady)
     {
         ready = isReady;
-        fill.localScale = new Vector3(amount, 1f, 1f);
+        HealthBar.SetAmount(fill, fill.GetComponent<UnityEngine.UI.Image>(), amount);
         label.text = isReady ? ReadyText() : "Queen Bee";
         if (!isReady) pulseTarget.localScale = Vector3.one;
     }
