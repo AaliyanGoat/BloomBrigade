@@ -90,6 +90,21 @@ public class GameManager : MonoBehaviour
             SetState(GameState.Playing);
         else if (State == GameState.Playing)
             ElapsedTime += Time.deltaTime;
+
+        if (KeyboardInput.BackPressedThisFrame) HandleBack();
+    }
+
+    // Android Back button (Escape on PC): pause while playing, resume while paused, and leave
+    // for the menu from the start screen or the results. The victory page handles it by itself.
+    private void HandleBack()
+    {
+        if (VictoryScreen.IsOpen || GuideUI.Blocking) return;
+        switch (State)
+        {
+            case GameState.Playing: Pause(); break;
+            case GameState.Paused: Resume(); break;
+            default: GoToMenu(); break;
+        }
     }
 
     // Pause button: freeze the game. Buttons still work because UI ignores timeScale.
@@ -206,6 +221,7 @@ public class GameManager : MonoBehaviour
     private void EndRun(GameState result)
     {
         HoneyEarned = honeyCounter.Honey;
+        if (HardMode.On) HoneyEarned = Mathf.RoundToInt(HoneyEarned * HardMode.HoneyMultiplier);   // Hard Mode pays more
         if (result == GameState.Won)
         {
             // Compare with the old record before saving the new one. The first ever win does not count.

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // The Queen Bee guide: a portrait and a speech bubble at the bottom of the screen.
 // - Before every level (Ready) she says that level's hint, so new ideas are explained by a character.
 // - The very first time Level 1 is played she tells the story first (tap to go on).
-// - After the Wasp Empress falls the first time, she thanks the player over the results (tap to go on).
+// - After the Wasp Empress falls, she thanks the player on the victory page (VictoryScreen).
 // During play she speaks through the slim banner instead (BannerUI shows her portrait), and she reacts
 // once per run to the first wind gust.
 // Story lines must be tapped through; while they are on screen the level cannot start (Blocking).
@@ -26,12 +26,7 @@ public class GuideUI : MonoBehaviour
         "The Wasp Empress has sent her swarms to steal our meadow. The flowers are wilting!",
         "Send my bees up the lane, grow the swarm through the flowers, and knock down every wasp nest. Ready?"
     };
-    private static readonly string[] Ending =
-    {
-        "You did it! The Wasp Empress has fallen and her swarms are flying home.",
-        "Look - the flowers are opening again, all across the meadow.",
-        "Thank you, keeper. Bloom Hive will sing about you for a hundred summers!"
-    };
+
 
     private struct Line { public string text; public bool mustTap; }
 
@@ -82,16 +77,10 @@ public class GuideUI : MonoBehaviour
                 foreach (string s in Story) queue.Enqueue(new Line { text = s, mustTap = true });
                 whenDone = () => { SaveSystem.Data.storySeen = true; SaveSystem.Save(); };
             }
-            if (!string.IsNullOrEmpty(game.Level.hint)) queue.Enqueue(new Line { text = game.Level.hint, mustTap = false });
+            if (!string.IsNullOrEmpty(game.Level.HintForDevice)) queue.Enqueue(new Line { text = game.Level.HintForDevice, mustTap = false });
             Next();
         }
-        else if (state == GameState.Won && game.LevelIndex == GameCatalog.Instance.levels.Count - 1 && !SaveSystem.Data.endingSeen)
-        {
-            queue.Clear();
-            foreach (string s in Ending) queue.Enqueue(new Line { text = s, mustTap = true });
-            whenDone = () => { SaveSystem.Data.endingSeen = true; SaveSystem.Save(); };
-            Invoke(nameof(Next), 1.4f);   // let the win moment land first
-        }
+
         else Hide();
     }
 

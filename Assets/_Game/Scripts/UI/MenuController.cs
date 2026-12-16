@@ -92,9 +92,23 @@ public class MenuController : MonoBehaviour
         label.text = normal;
     }
 
+    // Android Back button (Escape on PC): close the daily gift, go back from any screen to the
+    // main menu, and on the main menu ask "Tap again to quit" (a second Back quits).
+    private void Update()
+    {
+        if (!KeyboardInput.BackPressedThisFrame || current == splash) return;
+        if (DailyGift.IsOpen) { DailyGift.CloseOpen(); return; }
+        if (current != mainMenu) { Show(mainMenu); if (AudioManager.Instance != null) AudioManager.Instance.PlayClick(); return; }
+        OnQuitPressed();
+    }
+
+    private GameObject current;
+
     // Turn on one screen and turn the others off.
     public void Show(GameObject screen)
     {
+        current = screen;
+        if (screen == mainMenu) DailyGift.TryShow(mainMenu.transform);   // once a day, on the main menu
         foreach (GameObject s in new[] { splash, mainMenu, levelSelect, shop, settings, missions, skins })
             if (s != null) s.SetActive(s == screen);
     }

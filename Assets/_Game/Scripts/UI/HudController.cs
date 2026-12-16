@@ -44,7 +44,7 @@ public class HudController : MonoBehaviour
     {
         tapToStart.SetActive(state == GameState.Ready);
         LevelData level = GameManager.Instance.Level;
-        levelText.text = "Level " + level.levelNumber + ": " + level.levelName;
+        levelText.text = "Level " + level.levelNumber + ": " + level.levelName + (HardMode.On ? " <color=#FF5A4A>(Hard)</color>" : "");
     }
 
     private void ShowHoney(int honey) => honeyText.text = "Honey " + honey;

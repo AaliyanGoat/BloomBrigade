@@ -42,6 +42,7 @@ public class BaseFeedback : MonoBehaviour
         if (Time.time < nextSoundTime) return;
         nextSoundTime = Time.time + minSoundGap;
         FeedbackManager.Instance.BaseHit();
+        if (health.name.StartsWith("Hive")) Haptics.Light();   // the player's own hive: a small buzz on the phone
     }
 
     // 0 health: big particle burst, camera shake and boom.
@@ -49,6 +50,7 @@ public class BaseFeedback : MonoBehaviour
     {
         destroyBurst.Play();
         FeedbackManager.Instance.BaseDestroyed();
+        Haptics.Heavy();
     }
 
     // End the flash by removing the tint (back to the material's own colour).

@@ -21,6 +21,7 @@ MonoBehaviour:
   birdsong: 1
   laneMaterial: {fileID: 0}
   difficultyBonus: 0.16
+  phoneHint: Golden honey pots pop up on the lane - tap one quickly to burst it into 5 extra bees!
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 420

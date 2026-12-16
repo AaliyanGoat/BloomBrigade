@@ -23,6 +23,9 @@ MonoBehaviour:
   birdsong: 1
   laneMaterial: {fileID: 0}
   difficultyBonus: 0
+  phoneHint: 'Hold your finger on the screen to fire. Slide left and right to aim.
+
+    Shoot through the x2 flower to double your bees!'
   sunColor: {r: 1, g: 0.95, b: 0.86, a: 1}
   sunIntensity: 1.25
   nestHealth: 100

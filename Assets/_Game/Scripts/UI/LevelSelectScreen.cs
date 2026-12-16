@@ -36,9 +36,32 @@ public class LevelSelectScreen : MonoBehaviour
     private int nextLevel = -1;
     private bool built;
 
+    private Button hardButton;
+    private TextMeshProUGUI hardLabel;
+
+    // Hard Mode switch next to Back, only once Level 15 has been beaten.
+    private void ShowHardMode()
+    {
+        if (!HardMode.Unlocked) { if (hardButton != null) hardButton.gameObject.SetActive(false); return; }
+        if (hardButton == null)
+        {
+            hardButton = UIBuild.Button(transform, "HardMode", pillSprite, Color.white, "", font, outlinedText,
+                                        new Vector2(440f, 130f), new Vector2(240f, 150f), () => { HardMode.Set(!HardMode.On); ShowHardMode(); });
+            var rt = (RectTransform)hardButton.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            hardLabel = hardButton.GetComponentInChildren<TextMeshProUGUI>();
+            var back = transform.Find("Back") as RectTransform;
+            if (back != null) back.anchoredPosition = new Vector2(-240f, back.anchoredPosition.y);
+        }
+        hardButton.gameObject.SetActive(true);
+        hardButton.targetGraphic.color = HardMode.On ? new Color(0.85f, 0.18f, 0.15f) : new Color(0.45f, 0.4f, 0.55f);
+        hardLabel.text = HardMode.On ? "Hard Mode: ON" : "Hard Mode: OFF";
+    }
+
     private void OnEnable()
     {
         if (!built) Build();
+        ShowHardMode();
         Refresh();
         Canvas.ForceUpdateCanvases();
         ScrollTo(nextLevel >= 0 ? nextLevel : SaveSystem.Data.unlockedLevel - 1);

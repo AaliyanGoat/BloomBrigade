@@ -16,8 +16,15 @@ public class LevelData : ScriptableObject
     [Range(0f, 0.5f)] public float difficultyBonus;      // 0.1 = 10% harder: nest, hedges, camps, wave speed and wasp speed
                                                          // (rises a little every level: L1 0%, L2 2% ... L15 20%)
 
-    // A number made harder by this level's difficulty bonus (e.g. nest health 300 at +10% = 330).
-    public int Harder(int value) => Mathf.RoundToInt(value * (1f + difficultyBonus));
+    // This level's bonus, plus Hard Mode's when it is switched on.
+    public float Difficulty => difficultyBonus + (HardMode.On ? HardMode.Bonus : 0f);
+
+    // A number made harder by this level's difficulty (e.g. nest health 300 at +10% = 330).
+    public int Harder(int value) => Mathf.RoundToInt(value * (1f + Difficulty));
+
+    // On phones the tip talks about fingers instead of the mouse and keys (empty = same tip everywhere).
+    [TextArea] public string phoneHint = "";
+    public string HintForDevice => Application.isMobilePlatform && !string.IsNullOrEmpty(phoneHint) ? phoneHint : hint;
     public Color sunColor = new Color(1f, 0.95f, 0.86f); // boss levels use a dim, blue "moonlight"
     public float sunIntensity = 1.25f;
     public int nestHealth = 100;

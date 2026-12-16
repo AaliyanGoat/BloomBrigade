@@ -121,6 +121,7 @@ public class FeedbackManager : MonoBehaviour
     // Queen Bee leaves the cannon: small shake and a big pop.
     public void QueenLaunched(Vector3 position)
     {
+        Haptics.Medium();
         cameraShake.Shake(0.25f, 0.15f);
         sfx.Play(flowerOpen);
         PopText(position, "QUEEN!", queenColor);
@@ -139,6 +140,7 @@ public class FeedbackManager : MonoBehaviour
     // Bomber Bee exploded: shock ring, kill pops, a thump and a small shake.
     public void BomberBlast(Vector3 position)
     {
+        Haptics.Light();
         fx.Shock(position);
         fx.Kill(position);
         sfx.Play(boom, firePitchJitter);
@@ -156,6 +158,7 @@ public class FeedbackManager : MonoBehaviour
     // The nest is hurt badly and sends out a swarm: boom, shake and a warning banner.
     public void NestRage(Vector3 position, bool lastStand)
     {
+        Haptics.Medium();
         if (CameraDirector.Instance != null) CameraDirector.Instance.Kick(lastStand ? 7f : 5f);   // zoom out: here they come
         sfx.Play(boom);
         cameraShake.Shake(0.3f, 0.18f);
@@ -175,6 +178,7 @@ public class FeedbackManager : MonoBehaviour
     // Two-stage levels: the first nest fell.
     public void StageClear(Vector3 nestPosition)
     {
+        Haptics.Heavy();
         sfx.Play(winJingle);
         cameraShake.Shake(0.4f, 0.25f);
         fx.Petals(nestPosition, new Color(1f, 0.8f, 0.2f));
@@ -294,6 +298,7 @@ public class FeedbackManager : MonoBehaviour
 
     public void EmpressDefeated(Vector3 position, int honey)
     {
+        Haptics.Heavy();
         sfx.Play(winJingle);
         fx.Petals(position, new Color(1f, 0.8f, 0.2f));
         cameraShake.Shake(0.6f, 0.35f);
@@ -332,8 +337,8 @@ public class FeedbackManager : MonoBehaviour
         fx.Petals(position, new Color(1f, 0.55f, 0.85f));
     }
 
-    public void Win() => sfx.Play(winJingle);
-    public void Lose() => sfx.Play(loseJingle);
+    public void Win() { sfx.Play(winJingle); Haptics.Medium(); }
+    public void Lose() { sfx.Play(loseJingle); Haptics.Heavy(); }
 
     // Take a floating text from the pool and show it.
     private void PopText(Vector3 position, string message, Color color)

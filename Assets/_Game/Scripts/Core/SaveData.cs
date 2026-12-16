@@ -16,8 +16,14 @@ public class SaveData
     public string beeSkin = "bee_classic";               // equipped skins
     public string hiveSkin = "hive_classic";
     public bool highGraphics = true;                     // Settings > Graphics: High / Low
+    public bool graphicsChosen;                          // false = not picked yet: High on PC, Low on phones
     public bool storySeen;                               // the Queen's intro plays once, on the first Level 1
     public bool endingSeen;                              // her thank-you plays once, after the Empress falls
+    public bool hardMode;                                // world map switch (unlocked by beating Level 15)
+    public bool vibration = true;                        // Settings > Vibration (phones only)
+    public bool showFps;                                 // Settings > Show FPS
+    public string lastGiftDay = "";                      // daily honey gift: the day it was last collected (yyyy-MM-dd)
+    public int giftStreak;                               // days in a row the gift was collected (1 to 7, then starts again)
 }
 
 // How far one mission is, and whether its honey was already claimed.

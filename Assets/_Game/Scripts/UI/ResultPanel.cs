@@ -73,6 +73,8 @@ public class ResultPanel : MonoBehaviour
         GameManager game = GameManager.Instance;
         // A win first shows the reward cards; the result screen waits until one is picked.
         if (won && rewardCards != null) yield return rewardCards.Play(game.Level.levelNumber);
+        // The last level: the victory page (the game's ending) comes before the results.
+        if (won && !game.HasNextLevel && VictoryScreen.Instance != null) yield return VictoryScreen.Instance.Play();
         titleText.text = won ? "Nest destroyed!" : "Hive destroyed!";
         for (int i = 0; i < stars.Length; i++)
         {

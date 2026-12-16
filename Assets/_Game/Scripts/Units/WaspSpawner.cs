@@ -45,7 +45,7 @@ public class WaspSpawner : MonoBehaviour
             if (game.ElapsedTime < nextWaveTimes[i]) continue;
             int count = waves[i].wasp.health >= 100 ? waves[i].count : WaveSize(waves[i].count);   // a boss is never doubled
             for (int n = 0; n < count; n++) SpawnWasp(waves[i].wasp);
-            nextWaveTimes[i] += waves[i].interval / (1f + game.Level.difficultyBonus);   // harder levels: waves come sooner
+            nextWaveTimes[i] += waves[i].interval / (1f + game.Level.Difficulty);   // harder levels: waves come sooner
         }
     }
 
@@ -111,12 +111,12 @@ public class WaspSpawner : MonoBehaviour
     private float SpeedMultiplier()
     {
         float m = 1f + tuning.speedPerUpgrade * PlayerStats.TotalUpgradeLevels + tuning.rampSpeedStep * rampStep;
-        float levelBonus = 1f + 0.5f * GameManager.Instance.Level.difficultyBonus;   // half the level bonus as extra speed
+        float levelBonus = 1f + 0.5f * GameManager.Instance.Level.Difficulty;   // half the level bonus as extra speed
         return Mathf.Min(m, tuning.maxSpeedMultiplier) * levelBonus;
     }
 
     // +1 health for every upgradesPerExtraHealth upgrade levels the player owns.
-    private int ExtraHealth() => PlayerStats.TotalUpgradeLevels / Mathf.Max(1, tuning.upgradesPerExtraHealth);
+    private int ExtraHealth() => PlayerStats.TotalUpgradeLevels / Mathf.Max(1, tuning.upgradesPerExtraHealth) + (HardMode.On ? HardMode.ExtraWaspHealth : 0);
 
     // Take a wasp of this type from its pool and send it down the lane at a random X.
     private void SpawnWasp(WaspData data)

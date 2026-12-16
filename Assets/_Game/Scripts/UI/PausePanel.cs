@@ -39,4 +39,10 @@ public class PausePanel : MonoBehaviour
     {
         if (paused && GameManager.Instance != null) GameManager.Instance.Pause();
     }
+
+    // On a phone a call, the notification shade or the app switcher takes the focus first: pause then too.
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && Application.isMobilePlatform && GameManager.Instance != null) GameManager.Instance.Pause();
+    }
 }

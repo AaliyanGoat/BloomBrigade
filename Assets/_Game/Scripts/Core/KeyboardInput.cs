@@ -23,4 +23,11 @@ public static class KeyboardInput
     public static bool FireHeld => Keys != null && Keys.spaceKey.isPressed;
     public static bool FirePressedThisFrame => Keys != null && Keys.spaceKey.wasPressedThisFrame;
     public static bool FireReleasedThisFrame => Keys != null && Keys.spaceKey.wasReleasedThisFrame;
+
+    // The Android Back button arrives as the Escape key, so one check covers phone and PC.
+    public static bool BackPressedThisFrame =>
+        (Keys != null && Keys.escapeKey.wasPressedThisFrame) || UnityEngine.Time.frameCount == simulatedBackFrame;
+
+    private static int simulatedBackFrame = -1;
+    public static void SimulateBack() => simulatedBackFrame = UnityEngine.Time.frameCount + 1;   // for tests: Back on the next frame
 }

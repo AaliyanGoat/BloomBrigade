@@ -17,6 +17,19 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip menuMusic;        // calmer track for the menus
     [SerializeField] private float musicFadeTime = 0.6f;
 
+    // The music files were mastered at very different loudness (the boss track was about 10 dB louder
+    // than the meadow tracks). Each track gets its own volume so every level sounds equally loud.
+    [System.Serializable] public class TrackVolume { public AudioClip clip; [Range(0f, 1f)] public float volume = 1f; }
+    [SerializeField] private TrackVolume[] trackVolumes;
+
+    private float VolumeFor(AudioClip clip)
+    {
+        if (trackVolumes != null)
+            foreach (TrackVolume t in trackVolumes)
+                if (t.clip == clip) return t.volume;
+        return 1f;
+    }
+
     private Coroutine musicFade;
     private Coroutine ambienceFade;
     [SerializeField] private AudioClip click;
@@ -35,6 +48,7 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         musicSource.clip = menuMusic != null ? menuMusic : music;   // the game always starts in the menu
         musicSource.loop = true;
+        musicSource.volume = VolumeFor(musicSource.clip);
         musicSource.Play();
         if (ambienceSource != null && ambience != null)
         {
@@ -108,12 +122,13 @@ public class AudioManager : MonoBehaviour
         }
         musicSource.clip = next;
         musicSource.Play();
+        float target = VolumeFor(next);
         for (float t = 0f; t < musicFadeTime; t += Time.unscaledDeltaTime)
         {
-            musicSource.volume = Mathf.Lerp(0f, 1f, t / musicFadeTime);
+            musicSource.volume = Mathf.Lerp(0f, target, t / musicFadeTime);
             yield return null;
         }
-        musicSource.volume = 1f;
+        musicSource.volume = target;
     }
 
     public void PlayClick() => Play(click);

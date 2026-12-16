@@ -55,7 +55,7 @@ public class BannerUI : MonoBehaviour
         {
             LevelData level = GameManager.Instance.Level;
             // The Queen Bee guide says the hint herself; without her the banner shows it.
-            string hint = GuideUI.Instance != null ? "" : level.hint;
+            string hint = GuideUI.Instance != null ? "" : level.HintForDevice;
             Show($"Level {level.levelNumber}: {level.levelName}", hint, float.MaxValue, false, false);
         }
         else banner.SetActive(false);

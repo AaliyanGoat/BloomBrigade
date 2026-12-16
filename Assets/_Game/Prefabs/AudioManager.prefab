@@ -250,6 +250,19 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: 9a632602b0be34b499bb579d8576d9ba, type: 3}
   menuMusic: {fileID: 8300000, guid: dd88dacdb5a0ca849a1b97fd57da2d3a, type: 3}
   musicFadeTime: 0.6
+  trackVolumes:
+  - clip: {fileID: 8300000, guid: 2480fa7a410ef4b44add9182074301df, type: 3}
+    volume: 0.25
+  - clip: {fileID: 8300000, guid: 9a632602b0be34b499bb579d8576d9ba, type: 3}
+    volume: 0.75
+  - clip: {fileID: 8300000, guid: fd2257d0e85efa746b2e6223df62f75e, type: 3}
+    volume: 0.82
+  - clip: {fileID: 8300000, guid: dd88dacdb5a0ca849a1b97fd57da2d3a, type: 3}
+    volume: 1
+  - clip: {fileID: 8300000, guid: 98d3db3066674e64bb48e680d7d86a90, type: 3}
+    volume: 0.89
+  - clip: {fileID: 8300000, guid: 7f9a339c180ae1344bd832d5ef4ec73a, type: 3}
+    volume: 0.5
   click: {fileID: 8300000, guid: 856d1d8758620fe4ab6b223e8fb4918e, type: 3}
   buy: {fileID: 8300000, guid: 6e8d590e54a69e74dbb8b15ff18c01fd, type: 3}
   error: {fileID: 8300000, guid: f76ae7b0008a4a7499ad2ac7604a4c78, type: 3}
