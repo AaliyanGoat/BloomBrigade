@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Optional pickup: the first bee to touch it gives honey, once per run. The bee keeps flying.
-public class HoneyDrop : MonoBehaviour
+public class HoneyDrop : MonoBehaviour, IBeeZone
 {
     [SerializeField] private GameTuning tuning;
     [SerializeField] private GameObject visual;
@@ -16,9 +16,16 @@ public class HoneyDrop : MonoBehaviour
     }
 
     // First bee only: pay honey, hide the drop, pop a number.
-    private void OnTriggerEnter(Collider other)
+    // Bees have no physics: the crowd loop in BeeSpawner calls BeeEnter / BeeExit (see BeeZone).
+    private Collider zoneShape;
+    public Collider ZoneShape => zoneShape != null ? zoneShape : (zoneShape = BeeZones.FindShape(gameObject));
+    private void OnEnable() => BeeZones.Register(this);
+    private void OnDisable() => BeeZones.Unregister(this);
+    public void BeeExit(Bee bee) { }
+
+    public void BeeEnter(Bee bee)
     {
-        if (collected || !other.TryGetComponent(out Bee bee) || bee.IsDead) return;
+        if (collected || bee.IsDead) return;
         collected = true;
         visual.SetActive(false);
         honeyCounter.Add(tuning.honeyDropValue);

@@ -53,13 +53,114 @@ public class BeeSpawner : MonoBehaviour
         bool firing = GameManager.Instance.State == GameState.Playing && !GameManager.Instance.StageTransition && held;
         if (firing && !wasFiring) nextFireTime = Time.time;   // first bee fires immediately
         wasFiring = firing;
-        if (!firing) return;
-
-        while (Time.time >= nextFireTime)
+        if (firing)
         {
-            Fire();
-            nextFireTime += 1f / FireRate;
+            while (Time.time >= nextFireTime)
+            {
+                Fire();
+                nextFireTime += 1f / FireRate;
+            }
         }
+        MoveBees(Time.deltaTime);
+    }
+
+    // ---------- crowd loop: every bee moved and checked here, no physics engine ----------
+    private readonly List<Collider> solids = new List<Collider>();   // nest + rocks (refreshed each run)
+    private bool solidsReady;
+    private readonly List<Object> touching = new List<Object>();
+
+    private void MoveBees(float dt)
+    {
+        if (dt <= 0f || activeBees.Count == 0) return;
+        if (!solidsReady) FindSolids();
+        Physics.SyncTransforms();   // sliding gates, wasps and the nest are where they look
+
+        // Backwards: a bee that is removed this frame leaves the list; new bees (from flowers) wait a frame.
+        for (int i = activeBees.Count - 1; i >= 0; i--)
+        {
+            if (i >= activeBees.Count) continue;
+            Bee bee = activeBees[i];
+            if (bee.IsDead) continue;
+            Vector3 from = bee.TouchPoint;
+            bee.Teleported = false;
+            bee.Step(dt);
+            if (bee.IsDead) continue;
+            Vector3 to = bee.TouchPoint;
+            if (bee.Teleported) from = to;   // a log jump: only the exit counts
+            CheckTouches(bee, from, to);
+        }
+    }
+
+    // Test the path in steps no longer than the bee's radius, so a fast bee can never skip a thin gate.
+    private void CheckTouches(Bee bee, Vector3 from, Vector3 to)
+    {
+        float r = bee.Radius;
+        int steps = Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(from, to) / Mathf.Max(0.05f, r)), 1, 8);
+        touching.Clear();
+        for (int s = 1; s <= steps; s++)
+        {
+            Vector3 p = Vector3.Lerp(from, to, (float)s / steps);
+            // Gates (flowers, thorns, mushrooms, logs, hedges, honey).
+            var zones = BeeZones.All;
+            for (int z = 0; z < zones.Count; z++)
+            {
+                IBeeZone zone = zones[z];
+                if (zone == null || !BeeZones.Overlaps(zone.ZoneShape, p, r)) continue;
+                var key = (Object)zone;
+                if (!touching.Contains(key)) touching.Add(key);
+                if (bee.contacts.Contains(key)) continue;
+                bee.contacts.Add(key);
+                zone.BeeEnter(bee);
+                if (bee.IsDead || bee.Teleported) return;
+            }
+            // Wasps.
+            var list = waspSpawner.ActiveWasps;
+            for (int w = list.Count - 1; w >= 0; w--)
+            {
+                if (w >= list.Count) continue;
+                Wasp wasp = list[w];
+                if (wasp == null || wasp.IsDead) continue;
+                Collider wc = wasp.Shape;
+                if (!BeeZones.Overlaps(wc, p, r)) continue;
+                if (!touching.Contains(wc)) touching.Add(wc);
+                if (bee.contacts.Contains(wc)) continue;
+                bee.contacts.Add(wc);
+                bee.Touch(wc);
+                if (bee.IsDead) return;
+            }
+            // The nest and rocks.
+            for (int k = 0; k < solids.Count; k++)
+            {
+                Collider c = solids[k];
+                if (!BeeZones.Overlaps(c, p, r)) continue;
+                if (!touching.Contains(c)) touching.Add(c);
+                if (bee.contacts.Contains(c)) continue;
+                bee.contacts.Add(c);
+                bee.Touch(c);
+                if (bee.IsDead) return;
+            }
+        }
+        // Whatever it stopped touching: leave (honey streams put the speed back).
+        for (int c = bee.contacts.Count - 1; c >= 0; c--)
+        {
+            Object o = bee.contacts[c];
+            if (touching.Contains(o)) continue;
+            bee.contacts.RemoveAt(c);
+            if (o is IBeeZone zone && o != null) zone.BeeExit(bee);
+        }
+    }
+
+    // The nest's colliders and every rock (Obstacle layer) in the level.
+    private void FindSolids()
+    {
+        solids.Clear();
+        int obstacle = LayerMask.NameToLayer("Obstacle");
+        if (nest != null)
+            foreach (Collider c in nest.GetComponentsInChildren<Collider>(true))
+                if (c.GetComponentInParent<BaseHealth>() != null) solids.Add(c);
+        foreach (Collider c in FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (c.gameObject.layer == obstacle && !solids.Contains(c)) solids.Add(c);
+        solidsReady = true;
     }
 
     // Shoot one bee from the muzzle, with a scale punch and a pop sound.
@@ -131,6 +232,7 @@ public class BeeSpawner : MonoBehaviour
         for (int i = activeBees.Count - 1; i >= 0; i--)
             activeBees[i].Despawn();
         wasFiring = false;
+        solidsReady = false;   // rocks are placed by the level: look again
         shotCount = 0;
         armoredEvery = SpecialBees.ArmoredEvery;
         bomberEvery = SpecialBees.BomberEvery;

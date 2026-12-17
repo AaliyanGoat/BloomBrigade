@@ -3,7 +3,7 @@ using UnityEngine;
 
 // March levels: a wall of tall grass across the lane. Every bee that flies into it cuts 1 off its health
 // (and is used up). At 0 the grass is cut down with a burst of leaves and the hive can walk on.
-public class Hedge : MonoBehaviour
+public class Hedge : MonoBehaviour, IBeeZone
 {
     [SerializeField] private TextMeshPro label;
     [SerializeField] private ScalePunch punch;       // the grass shakes when hit
@@ -22,9 +22,15 @@ public class Hedge : MonoBehaviour
         ResetForNewRun();
     }
 
-    private void OnTriggerEnter(Collider other)
+    // Bees have no physics: the crowd loop in BeeSpawner calls BeeEnter / BeeExit (see BeeZone).
+    public Collider ZoneShape => trigger;
+    private void OnEnable() => BeeZones.Register(this);
+    private void OnDisable() => BeeZones.Unregister(this);
+    public void BeeExit(Bee bee) { }
+
+    public void BeeEnter(Bee bee)
     {
-        if (health <= 0 || !other.TryGetComponent(out Bee bee) || bee.IsDead) return;
+        if (health <= 0 || bee.IsDead) return;
         bee.Despawn();
         health--;
         label.text = health.ToString();

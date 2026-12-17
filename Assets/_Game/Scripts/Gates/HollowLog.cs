@@ -3,7 +3,7 @@ using UnityEngine;
 // A hollow log on the lane. Bees that fly into its entrance pop out of the exit log further up the lane.
 // Optional extras from the LevelData: the whole log slides left and right, and every swapInterval
 // seconds it spins around and its exit moves across to the other side of the lane.
-public class HollowLog : MonoBehaviour
+public class HollowLog : MonoBehaviour, IBeeZone
 {
     [SerializeField] private Transform exit;
     [SerializeField] private Transform entranceVisual;   // spins when the exit swaps sides
@@ -27,9 +27,16 @@ public class HollowLog : MonoBehaviour
     }
 
     // Each bee uses the log once.
-    private void OnTriggerEnter(Collider other)
+    // Bees have no physics: the crowd loop in BeeSpawner calls BeeEnter / BeeExit (see BeeZone).
+    private Collider zoneShape;
+    public Collider ZoneShape => zoneShape != null ? zoneShape : (zoneShape = BeeZones.FindShape(gameObject));
+    private void OnEnable() => BeeZones.Register(this);
+    private void OnDisable() => BeeZones.Unregister(this);
+    public void BeeExit(Bee bee) { }
+
+    public void BeeEnter(Bee bee)
     {
-        if (!other.TryGetComponent(out Bee bee) || bee.IsDead || bee.HasUsed(this)) return;
+        if (bee.IsDead || bee.HasUsed(this)) return;
         bee.MarkUsed(this);
         bee.TeleportTo(exit.position);
     }

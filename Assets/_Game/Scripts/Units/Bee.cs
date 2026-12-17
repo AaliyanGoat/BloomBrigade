@@ -3,12 +3,18 @@ using UnityEngine;
 
 // One bee: flies up the lane, drifting a little toward the nearest wasp ahead, and handles what it
 // touches (wasps, the nest, rocks). Flowers, thorns, honey streams and logs handle bees themselves.
-[RequireComponent(typeof(Rigidbody))]
+// Crowd system: a bee has no Rigidbody, no collider and no Update of its own. BeeSpawner moves every
+// bee in one loop (Step) and checks what each one touches with simple shape tests (no physics engine),
+// which is what makes hundreds of bees cheap. The behaviour is the same as the old physics version.
 public class Bee : MonoBehaviour
 {
     [SerializeField] private TrailRenderer trail;   // only special bees leave a coloured trail
-    private Rigidbody body;
     private BeeSpawner spawner;
+    private float baseRadius;                      // touch radius at normal size (from the prefab's old collider)
+    private Vector3 touchCentre;                   // local offset of that sphere
+    public float Radius => baseRadius * (transform.localScale.x / normalScale.x);
+    public Vector3 TouchPoint => transform.TransformPoint(touchCentre);
+    public readonly List<Object> contacts = new List<Object>();   // what it is touching now (for enter / exit)
     private readonly HashSet<Component> usedGates = new HashSet<Component>();   // flowers, thorns, logs already passed
     private int obstacleLayer;
     private Wasp target;
@@ -30,11 +36,19 @@ public class Bee : MonoBehaviour
     // isDead is set first when the bee is removed, so it can never hit two things in one physics step.
     public bool IsDead { get; private set; }
 
-    // Cache the Rigidbody and the Obstacle layer number once.
+    // Take the touch sphere from the prefab's collider, then remove the physics parts (not needed any more).
     private void Awake()
     {
-        body = GetComponent<Rigidbody>();
         obstacleLayer = LayerMask.NameToLayer("Obstacle");
+        var sphere = GetComponent<SphereCollider>();
+        float scale = transform.lossyScale.x;
+        baseRadius = sphere != null ? sphere.radius * scale : 0.3f;
+        touchCentre = sphere != null ? sphere.center : Vector3.zero;
+        if (sphere != null) Destroy(sphere);
+        var rb = GetComponent<Rigidbody>();
+        if (rb != null) Destroy(rb);
+        wings = GetComponent<WingFlap>();
+        if (wings != null) wings.enabled = false;   // flapped from the crowd loop in Step
         if (BeeMerge.On) BeeMerge.Apply(this);   // phones: 8 parts become 4 (same look, far fewer draw calls)
         renderers = GetComponentsInChildren<Renderer>();
         normalScale = transform.localScale;
@@ -58,9 +72,8 @@ public class Bee : MonoBehaviour
         nextTargetTime = 0f;
         speedMultiplier = 1f;
         pushX = 0f;
-        transform.position = position;
-        body.position = position;
-        body.linearVelocity = Vector3.forward * owner.BeeSpeed;
+        transform.SetPositionAndRotation(position, Quaternion.identity);
+        contacts.Clear();
         if (trail != null) trail.Clear();   // start the trail at the muzzle, not where the bee was last time
     }
 
@@ -178,24 +191,28 @@ public class Bee : MonoBehaviour
     // Honey streams change the speed while the bee is inside them.
     public void SetSpeedMultiplier(float multiplier) => speedMultiplier = multiplier;
 
-    // Hollow log: jump to the exit (moved with the Rigidbody, not the Transform).
+    // Hollow log: jump to the exit.
     public void TeleportTo(Vector3 position)
     {
-        position.y = body.position.y;
-        body.position = position;
+        position.y = transform.position.y;
         transform.position = position;
+        Teleported = true;   // the crowd loop must not test the path in between
         target = null;
         if (trail != null) trail.Clear();   // no streak across the log jump
     }
 
-    // Physics step: forward at full speed, sideways a little toward the chosen wasp.
-    private void FixedUpdate()
+    public bool Teleported { get; set; }
+
+    // One movement step, called by BeeSpawner for every bee each frame: forward at full speed,
+    // sideways a little toward the chosen wasp (the same rules as the old physics step).
+    public void Step(float dt)
     {
         if (IsDead) return;
+        Vector3 pos = transform.position;
         GameTuning tuning = spawner.Tuning;
         if (QueenBee.AuraActive)
         {
-            Vector3 d = body.position - QueenBee.AuraCenter; d.y = 0f;
+            Vector3 d = pos - QueenBee.AuraCenter; d.y = 0f;
             if (d.sqrMagnitude <= QueenBee.AuraRadius * QueenBee.AuraRadius)
             {
                 if (!IsRoyal) BecomeRoyal();
@@ -205,7 +222,7 @@ public class Bee : MonoBehaviour
         if (IsRoyal && Time.time >= royalUntil) EndRoyal();
         if (Time.time >= nextTargetTime)
         {
-            target = spawner.Wasps.FindTarget(body.position, tuning.beeSeekAhead, tuning.beeSeekWidth);
+            target = spawner.Wasps.FindTarget(pos, tuning.beeSeekAhead, tuning.beeSeekWidth);
             nextTargetTime = Time.time + tuning.beeRetargetTime;
         }
 
@@ -213,55 +230,55 @@ public class Bee : MonoBehaviour
         float side = 0f;
         if (target != null && !target.IsDead)
         {
-            float dx = target.transform.position.x - body.position.x;
+            float dx = target.transform.position.x - pos.x;
             side = Mathf.Clamp(dx * tuning.beeSteerStrength, -tuning.beeMaxSideSpeed, tuning.beeMaxSideSpeed);
         }
         else if (spawner.Nest != null)
         {
             // No wasp to chase: near the nest (or after the win) the swarm curves in and converges on it.
             Vector3 nestPos = spawner.Nest.position;
-            float dz = nestPos.z - body.position.z;
+            float dz = nestPos.z - pos.z;
             bool runOver = GameManager.Instance != null && GameManager.Instance.State == GameState.Won;
             if (dz > 0.5f && (dz < tuning.beeNestHomingDistance || runOver))
             {
                 // Sideways speed that lands the bee on the nest's X just as it arrives.
                 float timeLeft = dz / forward;
-                float dx = nestPos.x - body.position.x;
+                float dx = nestPos.x - pos.x;
                 side = Mathf.Clamp(dx / timeLeft, -tuning.beeNestHomingSpeed, tuning.beeNestHomingSpeed);
             }
         }
         // Bounce and wind: a bounced bee flies its new diagonal instead of steering; wind adds a drift.
         if (Mathf.Abs(pushX) > 0.5f) side = pushX;
-        pushX = Mathf.MoveTowards(pushX, 0f, 3f * Time.fixedDeltaTime);
+        pushX = Mathf.MoveTowards(pushX, 0f, 3f * dt);
         side += WindGusts.X;
         // Never fly out over the lane walls.
-        if ((body.position.x > 3.6f && side > 0f) || (body.position.x < -3.6f && side < 0f)) side = 0f;
+        if ((pos.x > 3.6f && side > 0f) || (pos.x < -3.6f && side < 0f)) side = 0f;
 
         // Split lane: never steer into a wall; stay inside the path this bee is in.
-        if (LaneDividers.TryGetPath(body.position.z, body.position.x, out float pathMin, out float pathMax))
+        if (LaneDividers.TryGetPath(pos.z, pos.x, out float pathMin, out float pathMax))
         {
-            float nextX = body.position.x + side * Time.fixedDeltaTime;
+            float nextX = pos.x + side * dt;
             if (nextX < pathMin || nextX > pathMax) side = 0f;
         }
-        body.linearVelocity = new Vector3(side, 0f, forward);
-        // Face where it is flying, so curving bees visibly turn.
-        // (Set directly: the Rigidbody's rotation is frozen so collisions never spin it.)
-        body.rotation = Quaternion.LookRotation(new Vector3(side, 0f, forward));
+        Vector3 velocity = new Vector3(side, 0f, forward);
+        // Move, and face where it is flying, so curving bees visibly turn.
+        transform.SetPositionAndRotation(pos + velocity * dt, Quaternion.LookRotation(velocity));
+
+        if (wings != null) wings.Tick();
+
+        // A bee that passes the end of the lane goes back to the pool.
+        if (transform.position.z > LaneProgress.BeeLimitZ(tuning.beeDespawnZ)) Despawn();
     }
 
-    // A bee that passes the end of the lane goes back to the pool.
-    private void Update()
-    {
-        if (!IsDead && transform.position.z > LaneProgress.BeeLimitZ(spawner.Tuning.beeDespawnZ))
-            Despawn();
-    }
+    private WingFlap wings;
 
     // Wasp: both lose 1 health. Nest: damage it. Rock: the bee is blocked.
-    private void OnTriggerEnter(Collider other)
+    // Called by the crowd loop when the bee starts touching one of these (once per contact).
+    public void Touch(Collider other)
     {
-        if (IsDead) return;
+        if (IsDead || other == null) return;
 
-        if (other.TryGetComponent(out Wasp wasp))
+        if (other.TryGetComponent(out Wasp wasp) || (other.attachedRigidbody != null && other.attachedRigidbody.TryGetComponent(out wasp)))
         {
             if (Kind == BeeKind.Bomber && !wasp.IsDead)
             {
@@ -301,7 +318,7 @@ public class Bee : MonoBehaviour
     {
         if (IsDead) return;
         IsDead = true;
-        body.linearVelocity = Vector3.zero;
+        contacts.Clear();
         spawner.Release(this);
     }
 }

@@ -21,8 +21,11 @@ public class WingFlap : MonoBehaviour
         phase = Random.value * Mathf.PI * 2f;
     }
 
+    // Bees switch this component off and call Tick from the crowd loop (one loop instead of 500 Updates).
+    private void Update() => Tick();
+
     // Rotate both wings by a sine wave, mirrored.
-    private void Update()
+    public void Tick()
     {
         float angle = Mathf.Sin(Time.time * flapSpeed + phase) * flapAngle;
         leftWing.localRotation = leftRest * Quaternion.AngleAxis(angle, flapAxis);

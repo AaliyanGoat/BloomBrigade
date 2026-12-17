@@ -8,6 +8,7 @@ public class Wasp : MonoBehaviour
     [SerializeField] private WaspHealthLabel healthLabel;   // "2", "3"... above tough wasps
 
     private Rigidbody body;
+    public Collider Shape { get; private set; }
     private WaspSpawner spawner;
     private WaspData data;
     private int health;
@@ -31,6 +32,7 @@ public class Wasp : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        Shape = GetComponent<Collider>() ?? GetComponentInChildren<Collider>();   // bees test against this shape
         boss = GetComponent<EmpressBoss>();
         restScale = transform.localScale;
         restRotation = transform.rotation;

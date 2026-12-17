@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // Cards M3 and M7: a flower multiplies the bees that pass through it, until its petals run out.
 // Rule: each BONUS bee costs 1 petal. At 0 petals the flower closes for closedTime seconds.
-public class FlowerGate : MonoBehaviour
+public class FlowerGate : MonoBehaviour, IBeeZone
 {
     [Header("Tuning")]
     [SerializeField] private float spawnSpread = 0.6f;   // random X offset of bonus bees
@@ -45,9 +45,17 @@ public class FlowerGate : MonoBehaviour
     }
 
     // A bee entered: give bonus bees once per bee, if the flower is open.
-    private void OnTriggerEnter(Collider other)
+    // Bees have no physics: the crowd loop in BeeSpawner calls BeeEnter / BeeExit (see BeeZone).
+    // (The Queen Bee still uses physics and handles flowers in her own trigger.)
+    private Collider zoneShape;
+    public Collider ZoneShape => zoneShape != null ? zoneShape : (zoneShape = BeeZones.FindShape(gameObject));
+    private void OnEnable() => BeeZones.Register(this);
+    private void OnDisable() => BeeZones.Unregister(this);
+    public void BeeExit(Bee bee) { }
+
+    public void BeeEnter(Bee bee)
     {
-        if (!other.TryGetComponent(out Bee bee) || bee.IsDead || bee.HasUsed(this)) return;
+        if (bee.IsDead || bee.HasUsed(this)) return;
         bee.MarkUsed(this);
         if (!isOpen) return;   // closed: the bee passes with no bonus
 
