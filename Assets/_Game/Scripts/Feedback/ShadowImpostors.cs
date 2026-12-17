@@ -120,6 +120,7 @@ public class ShadowImpostors : MonoBehaviour
                 if (casts) r.sharedMaterials = keep.ToArray();
             }
             r.enabled = casts;
+            r.forceRenderingOff = false;   // bees drawn by the instancer have this on
         }
         copy.transform.SetParent(null, true);
         Destroy(holder);

@@ -12,7 +12,7 @@ using UnityEngine;
 public static class BeeMerge
 {
     public static bool ForceOn;   // lets the Editor test the phone path
-    public static bool On => Application.isMobilePlatform || ForceOn;
+    public static bool On => ForceOn;   // off: merging throws away the parts' Mesh LOD, and triangles (not draw calls) are what limit phones
     public const string BodyName = "BodyHeadMerged";
     private const string EyesName = "EyesMerged";
 

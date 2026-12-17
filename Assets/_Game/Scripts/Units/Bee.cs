@@ -272,6 +272,34 @@ public class Bee : MonoBehaviour
 
     private WingFlap wings;
 
+    // ---------- for BeeInstancer (the whole swarm drawn in a few instanced draws) ----------
+    private MeshRenderer[] drawParts;
+    private MeshFilter[] drawFilters;
+    private bool drawnByInstancer;
+    public MeshRenderer[] DrawParts { get { if (drawParts == null) CollectDrawParts(); return drawParts; } }
+    public MeshFilter[] DrawFilters { get { if (drawParts == null) CollectDrawParts(); return drawFilters; } }
+
+    private void CollectDrawParts()
+    {
+        var r = new List<MeshRenderer>(); var f = new List<MeshFilter>();
+        foreach (MeshRenderer mr in GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (!mr.enabled) continue;   // the parts BeeMerge replaced
+            var mf = mr.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) continue;
+            r.Add(mr); f.Add(mf);
+        }
+        drawParts = r.ToArray(); drawFilters = f.ToArray();
+    }
+
+    // The parts stop drawing themselves while the instancer draws them (they keep their state).
+    public void SetDrawnByInstancer(bool on)
+    {
+        if (drawnByInstancer == on) return;
+        drawnByInstancer = on;
+        foreach (MeshRenderer r in DrawParts) r.forceRenderingOff = on;
+    }
+
     // Wasp: both lose 1 health. Nest: damage it. Rock: the bee is blocked.
     // Called by the crowd loop when the bee starts touching one of these (once per contact).
     public void Touch(Collider other)
