@@ -84,7 +84,7 @@ public class GraphicsManager : MonoBehaviour
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TargetFps[level];
-            UseSixtyHzDisplay();
+            SetScreenMode(Tier);
         }
         var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (urp != null) dynScale = urp.renderScale;
@@ -120,10 +120,27 @@ public class GraphicsManager : MonoBehaviour
         foreach (BakedSceneryPart part in FindObjectsByType<BakedSceneryPart>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             string n = part.name;
-            if (!(n.StartsWith("Grass_") || n.StartsWith("Clover_") || n.StartsWith("Plant_"))) continue;
+            float share;
+            if (n.StartsWith("Grass_") || n.StartsWith("Clover_") || n.StartsWith("Plant_")) share = GrassShare[t];
+            else if (n.StartsWith("Flower_") || n.StartsWith("Bush_") || n.StartsWith("Mushroom_")) share = Tier == GraphicsTier.Lowest ? 0.5f : 1f;
+            else continue;
             Vector3 pos = part.transform.position;
             float hash = Mathf.Abs(Mathf.Sin(pos.x * 12.9898f + pos.z * 78.233f) * 43758.5453f) % 1f;
-            part.gameObject.SetActive(hash < GrassShare[t]);
+            part.gameObject.SetActive(hash < share);
+        }
+
+        // Lowest: the big matte surfaces (meadow, lane floor) skip the shine and sky-reflection maths,
+        // which they barely show (smoothness ~0.05) but which run on most pixels of the screen.
+        foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        {
+            if (r.lightmapIndex >= 0 && r.lightmapIndex < 65534) continue;
+            Bounds b = r.bounds;
+            if (b.size.x * b.size.z < 150f || r.GetComponent<BakedSceneryPart>() != null) continue;
+            if (!groundOriginals.TryGetValue(r, out Material[] orig)) groundOriginals[r] = orig = r.sharedMaterials;
+            if (Tier != GraphicsTier.Lowest) { r.sharedMaterials = orig; continue; }
+            var mats = new Material[orig.Length];
+            for (int i = 0; i < orig.Length; i++) mats[i] = PlainGround(orig[i]);
+            r.sharedMaterials = mats;
         }
 
         // Particles: fewer on lower tiers (originals remembered, so going back up restores them).
@@ -141,6 +158,23 @@ public class GraphicsManager : MonoBehaviour
     }
 
     private VolumeProfile bloomProfile;
+    private readonly Dictionary<MeshRenderer, Material[]> groundOriginals = new Dictionary<MeshRenderer, Material[]>();
+    private static readonly Dictionary<Material, Material> plainGround = new Dictionary<Material, Material>();
+
+    private static Material PlainGround(Material src)
+    {
+        if (src == null || src.shader == null || src.shader.name != "Universal Render Pipeline/Lit") return src;
+        if (plainGround.TryGetValue(src, out Material m) && m != null) return m;
+        // Saved copies (Resources/<name>_Plain) make sure the phone build keeps these shader versions.
+        Material saved = Resources.Load<Material>(src.name + "_Plain");
+        if (saved != null) { plainGround[src] = saved; return saved; }
+        m = new Material(src) { name = src.name + "_Plain" };
+        m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        m.SetFloat("_EnvironmentReflections", 0f); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        m.SetFloat("_ReceiveShadows", 0f); m.EnableKeyword("_RECEIVE_SHADOWS_OFF");
+        plainGround[src] = m;
+        return m;
+    }
 
     // ---------- every frame: bee trail budget and Lowest's dynamic resolution ----------
     private float dynScale = 1f, lastWindow;
@@ -166,7 +200,7 @@ public class GraphicsManager : MonoBehaviour
         for (int i = 0; i < trailSort.Count; i++) trailSort[i].SetTrailAllowed(i < budget);
     }
 
-    // Lowest: render scale between 0.5 and 0.7, lowered when the average drops below 55 FPS.
+    // Lowest: render scale 0.75-1.0 of its 2/3-size screen (0.5-0.67 of the full screen), lowered below 52 FPS.
     private void DynamicResolution()
     {
         if (Application.isEditor) return;   // in the Editor this would change the settings asset for good
@@ -181,23 +215,33 @@ public class GraphicsManager : MonoBehaviour
         // Down quickly when it struggles; up only after 3 smooth seconds in a row, so it does not flip back and forth
         // (each change rebuilds the screen buffers, which is a small hitch).
         smoothWindows = fps >= 59f ? smoothWindows + 1 : 0;
-        if (fps < 52f && dynScale > 0.5f) dynScale = Mathf.Max(0.5f, dynScale - 0.05f);
-        else if (smoothWindows >= 3 && dynScale < 0.7f) { dynScale = Mathf.Min(0.7f, dynScale + 0.05f); smoothWindows = 0; }
+        if (fps < 52f && dynScale > 0.75f) dynScale = Mathf.Max(0.75f, dynScale - 0.05f);
+        else if (smoothWindows >= 3 && dynScale < 1f) { dynScale = Mathf.Min(1f, dynScale + 0.05f); smoothWindows = 0; }
         if (!Mathf.Approximately(urp.renderScale, dynScale)) urp.renderScale = dynScale;
     }
 
-    // Phones with a 90 or 120 Hz screen cannot show a steady 60 or 30 FPS: frames land on 11 ms steps,
-    // so 60 FPS becomes a 1-2 step stutter. Ask the phone for its 60 Hz mode (same picture size) instead.
-    private static bool sixtyHzDone;
-    private static void UseSixtyHzDisplay()
+    // The screen mode, on phones:
+    // - 60 Hz: phones with a 90 or 120 Hz screen cannot show a steady 60 or 30 FPS (frames land on 11 ms
+    //   steps, so 60 FPS becomes a 1-2 step stutter), so ask for the phone's 60 Hz mode.
+    // - Lowest draws into a 2/3-size screen (e.g. 720x1600 on a 1080x2400 phone); the phone's display chip
+    //   stretches it for free. The game picture is the same size as before (render scale 0.75-1.0 of it =
+    //   0.5-0.67 of the full screen), but the HUD, the final copy and the hand-over to the screen cost
+    //   less than half, and at render scale 1.0 the final copy is skipped altogether.
+    private static int nativeW, nativeH;
+    private static void SetScreenMode(GraphicsTier tier)
     {
-        if (sixtyHzDone) return;
-        sixtyHzDone = true;
-        Resolution cur = Screen.currentResolution;
+        if (nativeW == 0)
+        {
+            nativeW = Display.main.systemWidth; nativeH = Display.main.systemHeight;   // the panel's real size
+            if ((nativeH > nativeW) != (Screen.height > Screen.width)) { int s = nativeW; nativeW = nativeH; nativeH = s; }   // match the game's orientation
+        }
+        if (nativeW <= 0 || nativeH <= 0) return;
+        int w = nativeW, h = nativeH;
+        if (tier == GraphicsTier.Lowest) { w = nativeW * 2 / 3; h = nativeH * 2 / 3; }
+        RefreshRate rate = Screen.currentResolution.refreshRateRatio;
         foreach (Resolution r in Screen.resolutions)
-            if (r.width == cur.width && r.height == cur.height && System.Math.Abs(r.refreshRateRatio.value - 60.0) < 1.0)
-            {
-                if (System.Math.Abs(cur.refreshRateRatio.value - 60.0) >= 1.0) Screen.SetResolution(Screen.width, Screen.height, Screen.fullScreenMode, r.refreshRateRatio);
-                return;
-            }
-    }}
+            if (System.Math.Abs(r.refreshRateRatio.value - 60.0) < 1.0) { rate = r.refreshRateRatio; break; }
+        bool sameRate = System.Math.Abs(Screen.currentResolution.refreshRateRatio.value - rate.value) < 1.0;
+        if (Screen.width != w || Screen.height != h || !sameRate) Screen.SetResolution(w, h, Screen.fullScreenMode, rate);
+    }
+}
