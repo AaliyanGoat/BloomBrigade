@@ -105,11 +105,13 @@ public class ShadowImpostors : MonoBehaviour
         foreach (Rigidbody rb in copy.GetComponentsInChildren<Rigidbody>(true)) DestroyImmediate(rb);
         foreach (Transform t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = BakeLayer;
         Renderer[] sourceParts = source.GetComponentsInChildren<Renderer>(true);
+        Bee sourceBee = source.GetComponent<Bee>();
         Renderer[] copyParts = copy.GetComponentsInChildren<Renderer>(true);
         for (int i = 0; i < copyParts.Length; i++)
         {
             Renderer r = copyParts[i];
-            bool casts = i < sourceParts.Length && sourceParts[i].enabled && sourceParts[i].gameObject.activeInHierarchy
+            bool shown = i < sourceParts.Length && (sourceParts[i].enabled || (sourceBee != null && System.Array.IndexOf(sourceBee.DrawParts, sourceParts[i]) >= 0));   // picture-copy bees switch their parts off
+            bool casts = shown && sourceParts[i].gameObject.activeInHierarchy
                          && sourceParts[i].shadowCastingMode != ShadowCastingMode.Off && r is MeshRenderer;
             if (casts)
             {
@@ -120,7 +122,7 @@ public class ShadowImpostors : MonoBehaviour
                 if (casts) r.sharedMaterials = keep.ToArray();
             }
             r.enabled = casts;
-            r.forceRenderingOff = false;   // bees drawn by the instancer have this on
+            r.forceRenderingOff = false;   // wasps drawn as picture copies have this on
         }
         copy.transform.SetParent(null, true);
         Destroy(holder);

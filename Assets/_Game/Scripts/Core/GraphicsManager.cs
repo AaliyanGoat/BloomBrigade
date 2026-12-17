@@ -84,6 +84,7 @@ public class GraphicsManager : MonoBehaviour
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TargetFps[level];
+            UseSixtyHzDisplay();
         }
         var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (urp != null) dynScale = urp.renderScale;
@@ -143,7 +144,7 @@ public class GraphicsManager : MonoBehaviour
 
     // ---------- every frame: bee trail budget and Lowest's dynamic resolution ----------
     private float dynScale = 1f, lastWindow;
-    private int windowFrames;
+    private int windowFrames, smoothWindows;
 
     private void LateUpdate()
     {
@@ -177,8 +178,26 @@ public class GraphicsManager : MonoBehaviour
         windowFrames = 0; lastWindow = Time.unscaledTime;
         var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if (urp == null) return;
-        if (fps < 55f && dynScale > 0.5f) dynScale = Mathf.Max(0.5f, dynScale - 0.05f);
-        else if (fps > 59f && dynScale < 0.7f) dynScale = Mathf.Min(0.7f, dynScale + 0.05f);
+        // Down quickly when it struggles; up only after 3 smooth seconds in a row, so it does not flip back and forth
+        // (each change rebuilds the screen buffers, which is a small hitch).
+        smoothWindows = fps >= 59f ? smoothWindows + 1 : 0;
+        if (fps < 52f && dynScale > 0.5f) dynScale = Mathf.Max(0.5f, dynScale - 0.05f);
+        else if (smoothWindows >= 3 && dynScale < 0.7f) { dynScale = Mathf.Min(0.7f, dynScale + 0.05f); smoothWindows = 0; }
         if (!Mathf.Approximately(urp.renderScale, dynScale)) urp.renderScale = dynScale;
     }
-}
+
+    // Phones with a 90 or 120 Hz screen cannot show a steady 60 or 30 FPS: frames land on 11 ms steps,
+    // so 60 FPS becomes a 1-2 step stutter. Ask the phone for its 60 Hz mode (same picture size) instead.
+    private static bool sixtyHzDone;
+    private static void UseSixtyHzDisplay()
+    {
+        if (sixtyHzDone) return;
+        sixtyHzDone = true;
+        Resolution cur = Screen.currentResolution;
+        foreach (Resolution r in Screen.resolutions)
+            if (r.width == cur.width && r.height == cur.height && System.Math.Abs(r.refreshRateRatio.value - 60.0) < 1.0)
+            {
+                if (System.Math.Abs(cur.refreshRateRatio.value - 60.0) >= 1.0) Screen.SetResolution(Screen.width, Screen.height, Screen.fullScreenMode, r.refreshRateRatio);
+                return;
+            }
+    }}

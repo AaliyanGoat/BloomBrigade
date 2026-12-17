@@ -267,7 +267,7 @@ public class Bee : MonoBehaviour
         // Move, and face where it is flying, so curving bees visibly turn.
         transform.SetPositionAndRotation(pos + velocity * dt, Quaternion.LookRotation(velocity));
 
-        if (wings != null) wings.Tick();
+        if (wings != null && !drawnByInstancer) wings.Tick();   // picture copies flap in the picture
 
         // A bee that passes the end of the lane goes back to the pool.
         if (transform.position.z > LaneProgress.BeeLimitZ(tuning.beeDespawnZ)) Despawn();
@@ -300,7 +300,7 @@ public class Bee : MonoBehaviour
     {
         if (drawnByInstancer == on) return;
         drawnByInstancer = on;
-        foreach (MeshRenderer r in DrawParts) r.forceRenderingOff = on;
+        foreach (MeshRenderer r in DrawParts) r.enabled = !on;   // fully off: no bounds updates or culling for hidden parts
     }
 
     // Wasp: both lose 1 health. Nest: damage it. Rock: the bee is blocked.

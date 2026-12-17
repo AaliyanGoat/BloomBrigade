@@ -75,6 +75,7 @@ public class BeeSpawner : MonoBehaviour
         if (dt <= 0f || activeBees.Count == 0) return;
         if (!solidsReady) FindSolids();
         Physics.SyncTransforms();   // sliding gates, wasps and the nest are where they look
+        CacheBoxes();
 
         // Backwards: a bee that is removed this frame leaves the list; new bees (from flowers) wait a frame.
         for (int i = activeBees.Count - 1; i >= 0; i--)
@@ -92,6 +93,28 @@ public class BeeSpawner : MonoBehaviour
         }
     }
 
+    // Each collider's box, read from the engine ONCE per frame (not once per bee per sub-step).
+    // An empty box (min > max) marks a collider that is off. Only bees inside a box run the exact test.
+    private readonly List<Bounds> zoneBoxes = new List<Bounds>(), waspBoxes = new List<Bounds>(), solidBoxes = new List<Bounds>();
+    private static readonly Bounds Off = new Bounds(new Vector3(0f, -100000f, 0f), Vector3.zero);
+    private static Bounds BoxOf(Collider c) => c != null && c.enabled && c.gameObject.activeInHierarchy ? c.bounds : Off;
+    private void CacheBoxes()
+    {
+        zoneBoxes.Clear(); waspBoxes.Clear(); solidBoxes.Clear();
+        var zones = BeeZones.All;
+        for (int z = 0; z < zones.Count; z++) zoneBoxes.Add(zones[z] != null ? BoxOf(zones[z].ZoneShape) : Off);
+        var list = waspSpawner.ActiveWasps;
+        for (int w = 0; w < list.Count; w++) waspBoxes.Add(list[w] != null && !list[w].IsDead ? BoxOf(list[w].Shape) : Off);
+        for (int k = 0; k < solids.Count; k++) solidBoxes.Add(BoxOf(solids[k]));
+    }
+    private static bool InBox(List<Bounds> boxes, int count, int i, Vector3 p, float r)
+    {
+        if (count != boxes.Count) return true;   // the list changed this frame: use the exact test
+        Bounds b = boxes[i];
+        Vector3 d = p - b.center, e = b.extents;
+        return Mathf.Abs(d.x) <= e.x + r && Mathf.Abs(d.y) <= e.y + r && Mathf.Abs(d.z) <= e.z + r;
+    }
+
     // Test the path in steps no longer than the bee's radius, so a fast bee can never skip a thin gate.
     private void CheckTouches(Bee bee, Vector3 from, Vector3 to)
     {
@@ -106,7 +129,7 @@ public class BeeSpawner : MonoBehaviour
             for (int z = 0; z < zones.Count; z++)
             {
                 IBeeZone zone = zones[z];
-                if (zone == null || !BeeZones.Overlaps(zone.ZoneShape, p, r)) continue;
+                if (!InBox(zoneBoxes, zones.Count, z, p, r) || zone == null || !BeeZones.Overlaps(zone.ZoneShape, p, r)) continue;
                 var key = (Object)zone;
                 if (!touching.Contains(key)) touching.Add(key);
                 if (bee.contacts.Contains(key)) continue;
@@ -118,7 +141,7 @@ public class BeeSpawner : MonoBehaviour
             var list = waspSpawner.ActiveWasps;
             for (int w = list.Count - 1; w >= 0; w--)
             {
-                if (w >= list.Count) continue;
+                if (w >= list.Count || !InBox(waspBoxes, list.Count, w, p, r)) continue;
                 Wasp wasp = list[w];
                 if (wasp == null || wasp.IsDead) continue;
                 Collider wc = wasp.Shape;
@@ -132,6 +155,7 @@ public class BeeSpawner : MonoBehaviour
             // The nest and rocks.
             for (int k = 0; k < solids.Count; k++)
             {
+                if (!InBox(solidBoxes, solids.Count, k, p, r)) continue;
                 Collider c = solids[k];
                 if (!BeeZones.Overlaps(c, p, r)) continue;
                 if (!touching.Contains(c)) touching.Add(c);
