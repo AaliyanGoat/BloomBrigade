@@ -21,6 +21,14 @@ public class WingFlap : MonoBehaviour
         phase = Random.value * Mathf.PI * 2f;
     }
 
+    // For BeeImpostors (pictures of the bee in two wing positions).
+    public Transform LeftWing => leftWing;
+    public Transform RightWing => rightWing;
+    public Vector3 FlapAxis => flapAxis;
+    public float FlapAngle => flapAngle;
+    public float FlapSpeed => flapSpeed;
+    public float Phase => phase;
+
     // Bees switch this component off and call Tick from the crowd loop (one loop instead of 500 Updates).
     private void Update() => Tick();
 

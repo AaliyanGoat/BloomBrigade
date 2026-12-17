@@ -24,6 +24,9 @@ public class Bee : MonoBehaviour
     private int hitsLeft = 1;             // Armored Bees take 3 wasp hits
     private Renderer[] renderers;
     private Vector3 normalScale;
+    public float SizeScale => transform.localScale.x / normalScale.x;   // 1 = normal, bigger for special bees
+    public int LookIndex => IsRoyal ? 3 : Kind == BeeKind.Armored ? 1 : Kind == BeeKind.Bomber ? 2 : 0;
+    public WingFlap Wings => wings;
     private Renderer[] skinParts;        // body and head: the parts a bee skin recolours
 
     public BeeKind Kind { get; private set; }
@@ -135,7 +138,7 @@ public class Bee : MonoBehaviour
 
     // The same values the property blocks used to set: skin texture / colour / metallic / smoothness on
     // the body and head, and the special colour on every part. Parts without _BaseColor (the outline) keep theirs.
-    private static Material Variant(Material src, int look, Color tintColor, SkinData skin)
+    public static Material Variant(Material src, int look, Color tintColor, SkinData skin)
     {
         if (src == null || !src.HasProperty("_BaseColor")) return src;
         if (look == 0 && skin == null) return src;

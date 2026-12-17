@@ -34,6 +34,7 @@ public class BeeSpawner : MonoBehaviour
     // Build the pool and create poolPrewarm bees up front so play never has to Instantiate.
     private void Awake()
     {
+        gameObject.AddComponent<BeeImpostors>().Init(this, beePrefab);   // Low / Lowest: the swarm as picture copies
         pool = new ObjectPool<Bee>(
             () => Instantiate(beePrefab, beeContainer),
             bee => bee.gameObject.SetActive(true),
