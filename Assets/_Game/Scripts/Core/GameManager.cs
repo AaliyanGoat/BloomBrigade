@@ -133,6 +133,8 @@ public class GameManager : MonoBehaviour
     private void ApplyLevelMood()
     {
         if (laneFloor != null && Level.laneMaterial != null) laneFloor.sharedMaterial = Level.laneMaterial;
+        var baked = FindAnyObjectByType<LightmapSets>();
+        if (baked != null) baked.Apply(Level.timeOfDay);   // the scenery's baked light for this time of day
         if (Level.timeOfDay != null) { Level.timeOfDay.Apply(); return; }   // the journey through the day
         if (Level.skybox != null) RenderSettings.skybox = Level.skybox;
         if (Level.laneMaterial != null && laneFloor != null) laneFloor.sharedMaterial = Level.laneMaterial;

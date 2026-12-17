@@ -11,6 +11,7 @@ public class SafeArea : MonoBehaviour
     public static float DebugTopInset;   // pixels; set by a test to fake a notch in the Editor
 
     private readonly Dictionary<RectTransform, Vector2> original = new Dictionary<RectTransform, Vector2>();
+    private readonly Dictionary<RectTransform, Vector4> originalOffsets = new Dictionary<RectTransform, Vector4>();
     private Rect lastArea;
     private Vector2Int lastSize;
     private float lastDebug = -1f;
@@ -39,6 +40,16 @@ public class SafeArea : MonoBehaviour
         {
             bool topAnchored = child.anchorMin.y > 0.99f;
             bool bottomAnchored = child.anchorMax.y < 0.01f;
+            // A panel stretched between the top and bottom bars (like the world map) shrinks to stay between them.
+            bool inset = child.anchorMin.y < 0.01f && child.anchorMax.y > 0.99f && (child.offsetMin.y != 0f || child.offsetMax.y != 0f || originalOffsets.ContainsKey(child));
+            if (inset)
+            {
+                if (!originalOffsets.ContainsKey(child)) originalOffsets[child] = new Vector4(child.offsetMin.x, child.offsetMin.y, child.offsetMax.x, child.offsetMax.y);
+                Vector4 o = originalOffsets[child];
+                child.offsetMin = new Vector2(o.x, o.y + bottom);
+                child.offsetMax = new Vector2(o.z, o.w - top);
+                continue;
+            }
             if (!topAnchored && !bottomAnchored) continue;
             if (!original.ContainsKey(child)) original[child] = child.anchoredPosition;
             Vector2 p = original[child];

@@ -16,6 +16,7 @@ public class NightMood : MonoBehaviour
         foreach (GameObject o in nightObjects) o.SetActive(level.night);
         if (!level.night) return;
         RenderSettings.ambientIntensity = ambientAtNight;
+        DynamicGI.UpdateEnvironment();   // ambient light from the darker setting (the scene is baked)
         // Darken the picture through the global Volume (the lights, fireflies and glows stay bright with Bloom).
         var volume = FindAnyObjectByType<Volume>();
         if (volume != null && volume.profile.TryGet(out ColorAdjustments color)) { color.postExposure.overrideState = true; color.postExposure.value = nightExposure; }

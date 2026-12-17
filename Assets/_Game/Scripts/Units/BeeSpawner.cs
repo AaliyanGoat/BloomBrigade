@@ -26,6 +26,7 @@ public class BeeSpawner : MonoBehaviour
     public WaspSpawner Wasps => waspSpawner;
     public Transform Nest => nest;
     public int ActiveCount => activeBees.Count;
+    public IReadOnlyList<Bee> ActiveBees => activeBees;   // for the shadow copies
     public float FireRate { get; private set; }   // base + Fire rate upgrade (from PlayerStats)
     public float BeeSpeed { get; private set; }   // base + Bee speed upgrade (from PlayerStats)
     public event System.Action OnBeeFired;        // the Queen meter fills by one per shot

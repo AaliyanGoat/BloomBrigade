@@ -24,6 +24,7 @@ public class WaspSpawner : MonoBehaviour
 
     public GameTuning Tuning => tuning;
     public int ActiveCount => activeWasps.Count;   // Lucky Bloom comes more often when this is high
+    public IReadOnlyList<Wasp> ActiveWasps => activeWasps;   // for the blob shadows
     public event Action<int> OnRamp;   // the HUD shows "The wasps grow stronger!"
     public event Action OnBigWave;     // banner + Lucky Blooms
     private float nextBigWave;

@@ -59,6 +59,18 @@ public class MarchController : MonoBehaviour
             camps.Add(Instantiate(campPrefab, new Vector3(0f, 2.8f, c.z), Quaternion.identity, transform));
     }
 
+    // A copy of the decor uses the same place in the baked lightmap as the original (same trees, same light).
+    private static void CopyBakedLight(Transform original, Transform copy)
+    {
+        MeshRenderer[] from = original.GetComponentsInChildren<MeshRenderer>(true);
+        MeshRenderer[] to = copy.GetComponentsInChildren<MeshRenderer>(true);
+        for (int i = 0; i < from.Length && i < to.Length; i++)
+        {
+            to[i].lightmapIndex = from[i].lightmapIndex;
+            to[i].lightmapScaleOffset = from[i].lightmapScaleOffset;
+        }
+    }
+
     // Stretch the lane, walls and meadow to "length" and copy the trees up the lane.
     private void ExtendLane(float length)
     {
@@ -71,6 +83,7 @@ public class MarchController : MonoBehaviour
             copy.position = decor.position + Vector3.forward * z;
             Transform copyMeadow = copy.Find(meadow.name);
             if (copyMeadow != null) copyMeadow.gameObject.SetActive(false);   // one meadow only (no flicker)
+            CopyBakedLight(decor, copy);
         }
     }
 

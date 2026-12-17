@@ -30,10 +30,16 @@ public class HudController : MonoBehaviour
     }
 
     // Bee count and timer change every frame, so they are refreshed here.
+    // Only rebuild a text when its number changes (rebuilding TextMeshPro text and the HUD canvas every
+    // frame costs time on a phone, and making new strings every frame makes garbage).
+    private int shownBees = -1, shownSeconds = -1;
+
     private void Update()
     {
-        beeCountText.text = "Bees " + beeSpawner.ActiveCount;
-        timerText.text = FormatTime(GameManager.Instance.ElapsedTime);
+        int bees = beeSpawner.ActiveCount;
+        if (bees != shownBees) { shownBees = bees; beeCountText.SetText("Bees {0}", bees); }
+        int seconds = Mathf.FloorToInt(GameManager.Instance.ElapsedTime);
+        if (seconds != shownSeconds) { shownSeconds = seconds; timerText.text = FormatTime(seconds); }
         // Hidden while the Queen tells her story (a tap then means "go on", not "start").
         bool showTap = GameManager.Instance.State == GameState.Ready && !GuideUI.Blocking;
         if (tapToStart.activeSelf != showTap) tapToStart.SetActive(showTap);

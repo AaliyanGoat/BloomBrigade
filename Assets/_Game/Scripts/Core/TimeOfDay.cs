@@ -32,9 +32,14 @@ public class TimeOfDay : ScriptableObject
         var volume = Object.FindAnyObjectByType<Volume>();   // its profile is a per-play copy, so the asset is never changed
         if (volume != null && volume.profile.TryGet(out ColorAdjustments color)) { color.colorFilter.overrideState = true; color.colorFilter.value = colorFilter; }
         Light sun = RenderSettings.sun;
-        if (sun == null) return;
-        sun.color = sunColor;
-        sun.intensity = sunIntensity;
-        sun.transform.rotation = Quaternion.Euler(sunElevation, sunYaw, 0f);
+        if (sun != null)
+        {
+            sun.color = sunColor;
+            sun.intensity = sunIntensity;
+            sun.transform.rotation = Quaternion.Euler(sunElevation, sunYaw, 0f);
+        }
+        // The scene has baked lighting, which stores the sky's ambient light from its last bake.
+        // Recompute it from this sky, so the live-lit ground, bees and wasps get this time of day's ambient.
+        DynamicGI.UpdateEnvironment();
     }
 }

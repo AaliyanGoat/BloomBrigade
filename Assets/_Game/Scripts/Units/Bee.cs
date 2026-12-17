@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 // One bee: flies up the lane, drifting a little toward the nearest wasp ahead, and handles what it
@@ -17,7 +17,6 @@ public class Bee : MonoBehaviour
     private float pushX;                  // sideways kick from a bounce mushroom, fades out
     private int hitsLeft = 1;             // Armored Bees take 3 wasp hits
     private Renderer[] renderers;
-    private MaterialPropertyBlock tint;
     private Vector3 normalScale;
     private Renderer[] skinParts;        // body and head: the parts a bee skin recolours
 
@@ -36,11 +35,11 @@ public class Bee : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         obstacleLayer = LayerMask.NameToLayer("Obstacle");
+        if (BeeMerge.On) BeeMerge.Apply(this);   // phones: 8 parts become 4 (same look, far fewer draw calls)
         renderers = GetComponentsInChildren<Renderer>();
-        tint = new MaterialPropertyBlock();
         normalScale = transform.localScale;
         var parts = new System.Collections.Generic.List<Renderer>();
-        foreach (Renderer r in renderers) if (r.name == "Body" || r.name == "Head") parts.Add(r);
+        foreach (Renderer r in renderers) if (r.enabled && (r.name == "Body" || r.name == "Head" || r.name == BeeMerge.BodyName)) parts.Add(r);
         skinParts = parts.ToArray();
     }
 
@@ -76,14 +75,8 @@ public class Bee : MonoBehaviour
 
         bool tinted = Kind != BeeKind.Normal || IsRoyal;
         Color c = IsRoyal ? QueenBee.RoyalBeeTint : Kind == BeeKind.Armored ? SpecialBees.ArmoredColor : SpecialBees.BomberColor;
-        foreach (Renderer r in renderers)
-        {
-            if (!tinted) { r.SetPropertyBlock(null); continue; }
-            r.GetPropertyBlock(tint);
-            tint.SetColor("_BaseColor", c);
-            r.SetPropertyBlock(tint);
-        }
-        if (!tinted) Skins.Apply(Skins.CurrentBee, skinParts, tint);   // the player's bee skin
+        int look = IsRoyal ? 3 : Kind == BeeKind.Armored ? 1 : Kind == BeeKind.Bomber ? 2 : 0;
+        if (look != appliedLook) SetLook(look, c);
         if (trail != null)
         {
             if (!IsRoyal) trail.Clear();   // pooled bee: forget the old path (a bee turning Royal keeps its trail)
@@ -97,6 +90,57 @@ public class Bee : MonoBehaviour
         }
     }
 
+    // ---------- looks as shared materials ----------
+    // The bee skin and the Armored / Bomber / Royal colours used to be per-bee property blocks. A property
+    // block stops Unity's SRP Batcher from batching that object, so with hundreds of bees every part was a
+    // full, separate draw. Now every look is a material made once and shared by all bees with that look:
+    // the same colours, but the swarm batches (much cheaper to draw, especially on phones).
+    private static readonly Dictionary<(Material, int, string, bool), Material> looks = new Dictionary<(Material, int, string, bool), Material>();
+    private Material[][] originalMats;   // per renderer, as in the prefab
+    private int appliedLook = -1;
+
+    private void SetLook(int look, Color tintColor)
+    {
+        appliedLook = look;
+        if (originalMats == null)
+        {
+            originalMats = new Material[renderers.Length][];
+            for (int i = 0; i < renderers.Length; i++) originalMats[i] = renderers[i].sharedMaterials;
+        }
+        SkinData skin = Skins.CurrentBee;
+        bool skinned = skin != null && !skin.isDefault;
+        for (int r = 0; r < renderers.Length; r++)
+        {
+            Renderer rend = renderers[r];
+            bool skinPart = System.Array.IndexOf(skinParts, rend) >= 0;
+            Material[] src = originalMats[r];
+            var mats = new Material[src.Length];
+            for (int i = 0; i < src.Length; i++) mats[i] = Variant(src[i], look, tintColor, skinned && skinPart ? skin : null);
+            rend.sharedMaterials = mats;
+        }
+    }
+
+    // The same values the property blocks used to set: skin texture / colour / metallic / smoothness on
+    // the body and head, and the special colour on every part. Parts without _BaseColor (the outline) keep theirs.
+    private static Material Variant(Material src, int look, Color tintColor, SkinData skin)
+    {
+        if (src == null || !src.HasProperty("_BaseColor")) return src;
+        if (look == 0 && skin == null) return src;
+        var key = (src, look, skin != null ? skin.name : "", true);
+        if (looks.TryGetValue(key, out Material m) && m != null) return m;
+        m = new Material(src) { name = src.name + " (look " + look + (skin != null ? " " + skin.name : "") + ")" };
+        if (skin != null)
+        {
+            bool textured = m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap") != null;
+            if (textured && skin.greyTexture != null) m.SetTexture("_BaseMap", skin.greyTexture);
+            m.SetColor("_BaseColor", skin.tint);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", skin.metallic);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", skin.smoothness);
+        }
+        if (look != 0) m.SetColor("_BaseColor", tintColor);
+        looks[key] = m;
+        return m;
+    }
     // Entered the Queen's aura: for RoyalTime seconds the bee is purple, a bit faster and pushes
     // through up to 3 wasps without dying. Then it turns back into a normal bee.
     private void BecomeRoyal()

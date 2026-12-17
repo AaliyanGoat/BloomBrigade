@@ -9,8 +9,8 @@ using UnityEngine.SceneManagement;
 //        and no depth blur. Outlines and trails stay on, because they keep bees and wasps easy to see.
 public static class GraphicsQuality
 {
-    // Until the player picks one in Settings: High on PC, Low on phones (most phones are too slow for the PC level).
-    public static bool High => SaveSystem.Data.graphicsChosen ? SaveSystem.Data.highGraphics : !Application.isMobilePlatform;
+    // Until the player picks one in Settings: High everywhere (phones get the full look too).
+    public static bool High => SaveSystem.Data.graphicsChosen ? SaveSystem.Data.highGraphics : true;
 
     public static void Set(bool high)
     {
