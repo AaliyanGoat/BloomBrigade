@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -40,6 +40,7 @@ public class MenuController : MonoBehaviour
         if (missionsButton != null) missionsButton.onClick.AddListener(() => Show(missions));
         if (skinsButton != null) skinsButton.onClick.AddListener(() => Show(skins));
         quitButton.onClick.AddListener(OnQuitPressed);
+        if (Application.platform == RuntimePlatform.WebGLPlayer) quitButton.gameObject.SetActive(false);   // a web page cannot close itself
         foreach (Button back in backButtons) back.onClick.AddListener(() => Show(mainMenu));
         if (AudioManager.Instance != null)
         {
@@ -56,7 +57,7 @@ public class MenuController : MonoBehaviour
         {
             StartCoroutine(SplashThenMenu());
             // A phone's first launch: find the best graphics tier for it (about 10 seconds, once).
-            if (Application.isMobilePlatform && SaveSystem.Data.graphicsTier < 0 && !GraphicsBenchmark.Running) GraphicsBenchmark.Run();
+            if (GraphicsManager.IsPhoneApp && SaveSystem.Data.graphicsTier < 0 && !GraphicsBenchmark.Running) GraphicsBenchmark.Run();
         }
         else
         {

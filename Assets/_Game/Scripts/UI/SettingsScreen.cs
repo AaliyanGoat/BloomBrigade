@@ -60,13 +60,13 @@ public class SettingsScreen : MonoBehaviour
         resetLabel.text = "Reset progress";
     }
 
-    // Auto -> Lowest -> Low -> Medium -> High -> Auto. Choosing Auto runs the detection again (on PC it is High).
+    // Auto -> Lowest -> Low -> Medium -> High -> Auto. Choosing Auto runs the detection again (on PC it is High, in a browser Medium).
     private void NextGraphics()
     {
         if (GraphicsManager.Auto) { GraphicsManager.Set(GraphicsTier.Lowest, false); ShowGraphics(); return; }
         if (GraphicsManager.Tier < GraphicsTier.High) { GraphicsManager.Set(GraphicsManager.Tier + 1, false); ShowGraphics(); return; }
-        if (Application.isMobilePlatform) GraphicsBenchmark.Run();
-        else { GraphicsManager.Set(GraphicsTier.High, true); ShowGraphics(); }
+        if (GraphicsManager.IsPhoneApp) GraphicsBenchmark.Run();
+        else { GraphicsManager.Set(GraphicsManager.AutoTier, true); ShowGraphics(); }
     }
 
     private void ShowGraphics()

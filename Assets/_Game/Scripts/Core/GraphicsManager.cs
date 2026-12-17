@@ -43,6 +43,10 @@ public class GraphicsManager : MonoBehaviour
     private float nextTrailPick;
     private readonly List<Bee> trailSort = new List<Bee>();
 
+    // The installed phone app (not a browser on a phone): it gets the benchmark, the frame cap and the screen mode.
+    public static bool IsPhoneApp => Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
+    public static GraphicsTier AutoTier => IsPhoneApp ? GraphicsTier.Low : Application.platform == RuntimePlatform.WebGLPlayer ? GraphicsTier.Medium : GraphicsTier.High;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Init()
     {
@@ -50,8 +54,8 @@ public class GraphicsManager : MonoBehaviour
         DontDestroyOnLoad(go);
         Instance = go.AddComponent<GraphicsManager>();
         int saved = SaveSystem.Data.graphicsTier;
-        // First launch: Low on phones until the auto-detect benchmark runs; High on PC.
-        Tier = saved >= 0 ? (GraphicsTier)saved : (Application.isMobilePlatform ? GraphicsTier.Low : GraphicsTier.High);
+        // First launch: Low on phones until the auto-detect benchmark runs; Medium in a browser; High on PC.
+        Tier = saved >= 0 ? (GraphicsTier)saved : AutoTier;
         Instance.ApplyQuality();
         SceneManager.sceneLoaded += (s, m) => Instance.StartCoroutine(Instance.ApplyToSceneNextFrame());
     }
@@ -80,7 +84,7 @@ public class GraphicsManager : MonoBehaviour
     {
         int level = (int)Tier;
         if (level < QualitySettings.names.Length && QualitySettings.GetQualityLevel() != level) QualitySettings.SetQualityLevel(level, true);
-        if (Application.isMobilePlatform)
+        if (IsPhoneApp)
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = TargetFps[level];
