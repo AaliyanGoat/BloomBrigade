@@ -5,6 +5,7 @@ using UnityEngine;
 // Loads and saves SaveData as a JSON file in Application.persistentDataPath.
 // It saves straight after every change (buying, winning, moving a slider), not only on quit,
 // because Android often closes apps without calling OnApplicationQuit.
+// In a web browser the same JSON goes into PlayerPrefs, which the browser keeps (its file storage is not kept).
 public static class SaveSystem
 {
     private const string FileName = "bloombrigade_save.json";
@@ -13,6 +14,7 @@ public static class SaveSystem
     public static event Action OnChanged;   // the UI listens to refresh honey, stars and so on
 
     private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+    private static bool InBrowser => Application.platform == RuntimePlatform.WebGLPlayer;
 
     // The current save. Loaded from disk the first time it is used.
     public static SaveData Data
@@ -29,7 +31,8 @@ public static class SaveSystem
     {
         try
         {
-            data = File.Exists(FilePath) ? JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath)) : null;
+            if (InBrowser) data = PlayerPrefs.HasKey(FileName) ? JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(FileName)) : null;
+            else data = File.Exists(FilePath) ? JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath)) : null;
         }
         catch (Exception e)
         {
@@ -42,7 +45,8 @@ public static class SaveSystem
     // Write the current data to disk and tell listeners.
     public static void Save()
     {
-        File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true));
+        if (InBrowser) { PlayerPrefs.SetString(FileName, JsonUtility.ToJson(Data)); PlayerPrefs.Save(); }
+        else File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true));
         OnChanged?.Invoke();
     }
 
