@@ -18,7 +18,10 @@ Shader "BloomBrigade/Outline"
         Pass
         {
             Name "Outline"
-            Tags { "LightMode" = "SRPDefaultUnlit" }
+            // Own pass name: a Render Objects feature on the URP renderer draws ALL outlines together right
+            // after the opaque objects. Drawn in between ("bee, outline, bee, outline...") they broke the
+            // SRP Batcher for every bee. Same picture, because the outline sits behind the model anyway.
+            Tags { "LightMode" = "BBOutline" }
             Cull Front
             ZWrite On
             Offset 2, 8   // sit just behind the model, so thin two-sided parts (wings, legs) are not covered by it
