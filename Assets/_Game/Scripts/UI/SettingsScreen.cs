@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Settings: music and sound volume sliders (saved), Graphics High / Low (saved),
+// Settings: music and sound volume sliders (saved), Graphics Auto / Lowest / Low / Medium / High (saved),
 // and Reset progress with a second tap to confirm.
 public class SettingsScreen : MonoBehaviour
 {
@@ -23,7 +23,7 @@ public class SettingsScreen : MonoBehaviour
     {
         musicSlider.onValueChanged.AddListener(v => AudioManager.Instance?.SetMusicVolume(v));
         sfxSlider.onValueChanged.AddListener(v => AudioManager.Instance?.SetSfxVolume(v));
-        if (graphicsButton != null) graphicsButton.onClick.AddListener(() => { GraphicsQuality.Set(!GraphicsQuality.High); ShowGraphics(); });
+        if (graphicsButton != null) graphicsButton.onClick.AddListener(NextGraphics);
         if (vibrationButton != null) vibrationButton.onClick.AddListener(() =>
         {
             SaveSystem.Data.vibration = !SaveSystem.Data.vibration;
@@ -31,8 +31,10 @@ public class SettingsScreen : MonoBehaviour
             Haptics.Medium();   // a buzz to show it is on
             ShowToggles();
         });
+        // The FPS counter is for development builds; in the real game this button runs Auto-detect.
         if (fpsButton != null) fpsButton.onClick.AddListener(() =>
         {
+            if (!Debug.isDebugBuild) { GraphicsBenchmark.Run(); return; }
             SaveSystem.Data.showFps = !SaveSystem.Data.showFps;
             SaveSystem.Save();
             FpsCounter.Refresh();
@@ -44,7 +46,7 @@ public class SettingsScreen : MonoBehaviour
     private void ShowToggles()
     {
         if (vibrationLabel != null) vibrationLabel.text = SaveSystem.Data.vibration ? "Vibration: On" : "Vibration: Off";
-        if (fpsLabel != null) fpsLabel.text = SaveSystem.Data.showFps ? "Show FPS: On" : "Show FPS: Off";
+        if (fpsLabel != null) fpsLabel.text = !Debug.isDebugBuild ? "Auto-detect" : SaveSystem.Data.showFps ? "Show FPS: On" : "Show FPS: Off";
     }
 
     // Show the saved values without triggering a save.
@@ -58,9 +60,22 @@ public class SettingsScreen : MonoBehaviour
         resetLabel.text = "Reset progress";
     }
 
+    // Auto -> Lowest -> Low -> Medium -> High -> Auto. Choosing Auto runs the detection again (on PC it is High).
+    private void NextGraphics()
+    {
+        if (GraphicsManager.Auto) { GraphicsManager.Set(GraphicsTier.Lowest, false); ShowGraphics(); return; }
+        if (GraphicsManager.Tier < GraphicsTier.High) { GraphicsManager.Set(GraphicsManager.Tier + 1, false); ShowGraphics(); return; }
+        if (Application.isMobilePlatform) GraphicsBenchmark.Run();
+        else { GraphicsManager.Set(GraphicsTier.High, true); ShowGraphics(); }
+    }
+
     private void ShowGraphics()
     {
-        if (graphicsLabel != null) graphicsLabel.text = GraphicsQuality.High ? "Graphics: High" : "Graphics: Low (faster)";
+        if (graphicsLabel == null) return;
+        graphicsLabel.enableAutoSizing = false;
+        graphicsLabel.fontSize = 36f;
+        string name = GraphicsManager.Auto ? "Auto (" + GraphicsManager.Tier + ")" : GraphicsManager.Tier.ToString();
+        graphicsLabel.text = "Graphics: " + name + "\n<size=62%>" + GraphicsManager.Descriptions[(int)GraphicsManager.Tier] + "</size>";
     }
 
     // First tap asks; second tap really deletes progress (volumes and graphics are kept).
@@ -73,12 +88,12 @@ public class SettingsScreen : MonoBehaviour
             return;
         }
         float music = SaveSystem.Data.musicVolume, sfx = SaveSystem.Data.sfxVolume;
-        bool chosen = SaveSystem.Data.graphicsChosen, high = SaveSystem.Data.highGraphics, buzz = SaveSystem.Data.vibration, fps = SaveSystem.Data.showFps;
+        int tier = SaveSystem.Data.graphicsTier; bool auto = SaveSystem.Data.graphicsAuto, buzz = SaveSystem.Data.vibration, fps = SaveSystem.Data.showFps;
         SaveSystem.ResetAll();
         SaveSystem.Data.musicVolume = music;
         SaveSystem.Data.sfxVolume = sfx;
-        SaveSystem.Data.highGraphics = high;
-        SaveSystem.Data.graphicsChosen = chosen;
+        SaveSystem.Data.graphicsTier = tier;
+        SaveSystem.Data.graphicsAuto = auto;
         SaveSystem.Data.vibration = buzz;
         SaveSystem.Data.showFps = fps;
         SaveSystem.Save();

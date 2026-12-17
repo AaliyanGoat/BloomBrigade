@@ -13,8 +13,9 @@ public class FpsCounter : MonoBehaviour
 
     public static void Refresh()
     {
-        if (SaveSystem.Data.showFps && instance == null) Create();
-        if (instance != null) instance.gameObject.SetActive(SaveSystem.Data.showFps);
+        bool on = SaveSystem.Data.showFps && Debug.isDebugBuild;   // development builds only
+        if (on && instance == null) Create();
+        if (instance != null) instance.gameObject.SetActive(on);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

@@ -38,7 +38,7 @@ public static class Missions
     // Counting missions: kills, wins, honey... add the amount.
     public static void Add(MissionType type, int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || GraphicsBenchmark.Running) return;   // the graphics test never counts toward missions
         foreach (MissionData m in Catalog.missions)
             if (m.type == type) SetProgress(m, Progress(m).progress + amount);
     }

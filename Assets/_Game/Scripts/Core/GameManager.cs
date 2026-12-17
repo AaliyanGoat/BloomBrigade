@@ -254,6 +254,14 @@ public class GameManager : MonoBehaviour
         PlayerStats.AddHoney(HoneyEarned);
     }
 
+    // Graphics auto-detect: play the level with nothing able to win or lose (and nothing saved).
+    public void StartForBenchmark()
+    {
+        nest.Invulnerable = true;
+        hive.Invulnerable = true;
+        SetState(GameState.Playing);
+    }
+
     private void SetState(GameState newState)
     {
         State = newState;

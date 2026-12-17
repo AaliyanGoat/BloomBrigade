@@ -55,6 +55,8 @@ public class MenuController : MonoBehaviour
         else if (!splashShown)
         {
             StartCoroutine(SplashThenMenu());
+            // A phone's first launch: find the best graphics tier for it (about 10 seconds, once).
+            if (Application.isMobilePlatform && SaveSystem.Data.graphicsTier < 0 && !GraphicsBenchmark.Running) GraphicsBenchmark.Run();
         }
         else
         {

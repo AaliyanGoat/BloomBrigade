@@ -16,7 +16,9 @@ public class SaveData
     public string beeSkin = "bee_classic";               // equipped skins
     public string hiveSkin = "hive_classic";
     public bool highGraphics = true;                     // Settings > Graphics: High / Low
-    public bool graphicsChosen;                          // false = not picked yet: High on PC, Low on phones
+    public bool graphicsChosen;                          // (old two-level setting, no longer used)
+    public int graphicsTier = -1;                        // GraphicsTier: 0 Lowest .. 3 High; -1 = not chosen yet
+    public bool graphicsAuto = true;                     // picked by the auto-detect benchmark
     public bool storySeen;                               // the Queen's intro plays once, on the first Level 1
     public bool endingSeen;                              // her thank-you plays once, after the Empress falls
     public bool hardMode;                                // world map switch (unlocked by beating Level 15)

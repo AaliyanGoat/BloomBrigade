@@ -141,6 +141,14 @@ public class Bee : MonoBehaviour
         looks[key] = m;
         return m;
     }
+    // Graphics tiers: on the lower tiers only the bees nearest the camera draw a trail (GraphicsManager).
+    public void SetTrailAllowed(bool allowed)
+    {
+        if (trail == null || trail.enabled == allowed) return;
+        if (allowed) trail.Clear();   // start fresh, no streak from where it was switched off
+        trail.enabled = allowed;
+    }
+
     // Entered the Queen's aura: for RoyalTime seconds the bee is purple, a bit faster and pushes
     // through up to 3 wasps without dying. Then it turns back into a normal bee.
     private void BecomeRoyal()
