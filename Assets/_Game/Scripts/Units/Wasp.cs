@@ -9,6 +9,16 @@ public class Wasp : MonoBehaviour
 
     private Rigidbody body;
     public Collider Shape { get; private set; }
+    public bool IsBoss => boss != null;
+
+    // Low / Lowest tiers: WaspImpostors draws this wasp as a picture copy, so its body parts stop drawing.
+    private bool drawnAsCopy;
+    public void SetDrawnAsCopy(bool on)
+    {
+        if (drawnAsCopy == on || bodyRenderers == null) return;
+        drawnAsCopy = on;
+        foreach (Renderer r in bodyRenderers) r.forceRenderingOff = on;
+    }
     private WaspSpawner spawner;
     private WaspData data;
     private int health;

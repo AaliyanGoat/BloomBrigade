@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -25,6 +25,8 @@ public class WaspSpawner : MonoBehaviour
     public GameTuning Tuning => tuning;
     public int ActiveCount => activeWasps.Count;   // Lucky Bloom comes more often when this is high
     public IReadOnlyList<Wasp> ActiveWasps => activeWasps;   // for the blob shadows
+
+    private void Awake() => gameObject.AddComponent<WaspImpostors>().Init(this);   // Low / Lowest: wasps as picture copies
     public event Action<int> OnRamp;   // the HUD shows "The wasps grow stronger!"
     public event Action OnBigWave;     // banner + Lucky Blooms
     private float nextBigWave;
