@@ -200,7 +200,7 @@ public class GraphicsManager : MonoBehaviour
         for (int i = 0; i < trailSort.Count; i++) trailSort[i].SetTrailAllowed(i < budget);
     }
 
-    // Lowest: render scale 0.75-1.0 of its 2/3-size screen (0.5-0.67 of the full screen), lowered below 52 FPS.
+    // Lowest: render scale 0.75-1.0 of its 2/3-size screen (0.5-0.67 of the full screen), lowered below 57 FPS.
     private void DynamicResolution()
     {
         if (Application.isEditor) return;   // in the Editor this would change the settings asset for good
@@ -215,7 +215,7 @@ public class GraphicsManager : MonoBehaviour
         // Down quickly when it struggles; up only after 3 smooth seconds in a row, so it does not flip back and forth
         // (each change rebuilds the screen buffers, which is a small hitch).
         smoothWindows = fps >= 59f ? smoothWindows + 1 : 0;
-        if (fps < 52f && dynScale > 0.75f) dynScale = Mathf.Max(0.75f, dynScale - 0.05f);
+        if (fps < 57f && dynScale > 0.75f) dynScale = Mathf.Max(0.75f, dynScale - 0.05f);
         else if (smoothWindows >= 3 && dynScale < 1f) { dynScale = Mathf.Min(1f, dynScale + 0.05f); smoothWindows = 0; }
         if (!Mathf.Approximately(urp.renderScale, dynScale)) urp.renderScale = dynScale;
     }
