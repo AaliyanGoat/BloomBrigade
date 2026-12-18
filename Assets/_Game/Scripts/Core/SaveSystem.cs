@@ -50,6 +50,20 @@ public static class SaveSystem
         OnChanged?.Invoke();
     }
 
+    // Replace the whole save with one given as JSON text (web page import). False if it cannot be read.
+    public static bool Import(string json)
+    {
+        try
+        {
+            SaveData d = JsonUtility.FromJson<SaveData>(json);
+            if (d == null) return false;
+            data = d;
+            Save();
+            return true;
+        }
+        catch (Exception) { return false; }
+    }
+
     // Delete all progress (Settings > Reset progress).
     public static void ResetAll()
     {
