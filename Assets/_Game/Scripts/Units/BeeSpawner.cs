@@ -30,6 +30,7 @@ public class BeeSpawner : MonoBehaviour
     public float FireRate { get; private set; }   // base + Fire rate upgrade (from PlayerStats)
     public float BeeSpeed { get; private set; }   // base + Bee speed upgrade (from PlayerStats)
     public event System.Action OnBeeFired;        // the Queen meter fills by one per shot
+    public bool IsFiring => wasFiring;            // bees are leaving the cannon right now (read by HiveAnimator)
 
     // Build the pool and create poolPrewarm bees up front so play never has to Instantiate.
     private void Awake()

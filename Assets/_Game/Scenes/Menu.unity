@@ -42750,6 +42750,7 @@ GameObject:
   - component: {fileID: 1503330348}
   - component: {fileID: 1503330350}
   - component: {fileID: 1503330351}
+  - component: {fileID: 1503330352}
   m_Layer: 0
   m_Name: MainMenu
   m_TagString: Untagged
@@ -42849,6 +42850,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c2b81e095869d249b2acde5fe2712c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SafeArea
+--- !u!114 &1503330352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1503330346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4f90d7fdc545d343892ea8d86105402, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DailyChallengeBanner
+  size: {x: 820, y: 150}
+  topOffset: -510
+  panelColor: {r: 1, g: 0.93, b: 0.72, a: 0.95}
+  headerColor: {r: 0.85, g: 0.45, b: 0.05, a: 1}
+  bodyColor: {r: 0.35, g: 0.22, b: 0.08, a: 1}
 --- !u!1001 &1505004845
 PrefabInstance:
   m_ObjectHideFlags: 0

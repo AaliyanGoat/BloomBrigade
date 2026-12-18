@@ -26,6 +26,7 @@ public class SaveData
     public bool showFps;                                 // Settings > Show FPS
     public string lastGiftDay = "";                      // daily honey gift: the day it was last collected (yyyy-MM-dd)
     public int giftStreak;                               // days in a row the gift was collected (1 to 7, then starts again)
+    public string lastChallengeDay = "";                 // online daily challenge: the UTC day its bonus was last paid (yyyy-MM-dd)
 }
 
 // How far one mission is, and whether its honey was already claimed.

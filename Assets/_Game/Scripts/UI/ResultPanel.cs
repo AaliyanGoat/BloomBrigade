@@ -148,7 +148,8 @@ public class ResultPanel : MonoBehaviour
         // While counting up, the total also counts up so the two numbers move together.
         int total = PlayerStats.Honey;
         if (shownHoney >= 0) { total = total - earned + shownHoney; earned = shownHoney; }
-        detailText.text = $"Time {HudController.FormatTime(game.ElapsedTime)}\nHoney earned {earned}{bonus}\nHoney total {total}";
+        string challenge = game.ChallengeBonus > 0 ? $"\nDaily challenge +{game.ChallengeBonus}" : "";
+        detailText.text = $"Time {HudController.FormatTime(game.ElapsedTime)}\nHoney earned {earned}{bonus}{challenge}\nHoney total {total}";
     }
 
     // The ad ran to the end: pay the reward once and grey out the button.

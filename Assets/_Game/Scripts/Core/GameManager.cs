@@ -37,6 +37,7 @@ public class GameManager : MonoBehaviour
     public int StarsEarned { get; private set; }
     public int HoneyEarned { get; private set; }        // honey from this run (before the ad)
     public bool AdRewardClaimed { get; private set; }
+    public int ChallengeBonus { get; private set; }      // online daily challenge honey paid for this win (0 if none)
     public bool NewBest { get; private set; }
     public int Stage { get; private set; } = 1;          // two-stage levels: 1, then 2
     public bool StageTransition { get; private set; }    // true while moving up to stage 2 (no firing, no waves)
@@ -155,6 +156,7 @@ public class GameManager : MonoBehaviour
         StarsEarned = 0;
         HoneyEarned = 0;
         AdRewardClaimed = false;
+        ChallengeBonus = 0;
         NewBest = false;
         StopAllCoroutines();   // a restart during the stage change cancels it
         Stage = 1;
@@ -231,6 +233,7 @@ public class GameManager : MonoBehaviour
             NewBest = oldTime > 0f && (StarsEarned > SaveSystem.GetStars(LevelIndex) || ElapsedTime < oldTime);
             SaveSystem.RecordResult(LevelIndex, StarsEarned, ElapsedTime);
             SaveSystem.Data.unlockedLevel = Mathf.Max(SaveSystem.Data.unlockedLevel, LevelIndex + 2);
+            ChallengeBonus = OnlineChallenge.TryClaim(LevelIndex);   // online daily challenge (0 if not today's level)
         }
         PlayerStats.AddHoney(HoneyEarned);   // also saves to disk
         SetState(result);
