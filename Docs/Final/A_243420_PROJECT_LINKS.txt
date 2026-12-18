@@ -1,0 +1,17 @@
+Bloom Brigade - CG223 Game Programming, Semester Project
+Muhammad Aaliyan | Roll No 243420 | Section A | Instructor: Muhammad Saqib Raza
+
+GitHub (source code):  https://github.com/AaliyanGoat/BloomBrigade
+Trailer (YouTube, unlisted):  [paste the link after uploading A_243420_PROJECT_TRAILER.webm]
+
+Files in this folder
+- A_243420_PROJECT_GDD.docx / .pdf            Final Game Design Document
+- A_243420_PROJECT_REPORT.docx / .pdf         Technical report (diagram, economy, online feature, Profiler, bugs, playtests, AI-use log)
+- A_243420_PROJECT_STOREPAGE.pdf / .png       Store page mock
+- A_243420_PROJECT_PRESENTATION.pptx / .pdf   Slides for the 10-minute presentation
+- A_243420_PROJECT_TRAILER.webm               Trailer, 43 s of real gameplay from the build
+- A_243420_PROJECT_BUILD.apk                  Android build (Android 8.0+, 64-bit)
+- A_243420_PROJECT_WebGL\                     Web build (open index.html from a web server)
+
+Install on Android: copy the .apk to the phone, open it, allow "install unknown apps" once.
+Online feature: the Daily Challenge card on the main menu needs internet; offline the game still plays.

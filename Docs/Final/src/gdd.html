@@ -1,0 +1,188 @@
+<html><head><meta charset="utf-8"><title>A_243420_PROJECT_GDD</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="cover">
+<p>&nbsp;</p>
+<p class="sub">CG223 Game Programming &middot; Fall 2026 &middot; BSCGD-V &middot; Semester Project</p>
+<h1 style="font-size:34pt">Bloom Brigade</h1>
+<p style="font-size:14pt">Final Game Design Document</p>
+<p><img src="../img/cover.png" width="420" height="333"></p>
+<p><b>Student:</b> Muhammad Aaliyan &nbsp;|&nbsp; <b>Roll No:</b> 243420 &nbsp;|&nbsp; <b>Section:</b> A (F-24-A)<br>
+<b>Instructor:</b> Muhammad Saqib Raza &nbsp;|&nbsp; <b>Team:</b> individual<br>
+<b>Inspired by:</b> Mob Control (VOODOO), Crowd &amp; Defense family<br>
+<b>Engine:</b> Unity 6.6 (6000.6.6f1), URP, C# &nbsp;|&nbsp; <b>Platforms:</b> Android (.apk), Windows (.exe), WebGL<br>
+<b>GitHub:</b> https://github.com/AaliyanGoat/BloomBrigade</p>
+<p class="sub">This is the Assignment 2 design, updated to match the finished game (December 2026).</p>
+</div>
+
+<h2 class="pb">1. The game in one page</h2>
+<div class="box"><b>Pitch:</b> Fire a stream of bees through flowers that multiply them, and take down the wasp nest before your flowers wilt.</div>
+<p><b>Bloom Brigade</b> is a one-thumb crowd shooter. A beehive cannon at the bottom of a meadow lane fires a steady stream of bees. Bees that fly through magic flowers (x2, x3, +5, ...) become more bees. The swarm fights the wasps that fly down the lane and then smashes the wasp nest at the far end. If the wasps reach the hive and empty its health bar, the level is lost.</p>
+<table>
+<tr><th style="width:28%">Item</th><th>Design</th></tr>
+<tr><td>Genre</td><td>Crowd &amp; Defense, hyper-casual with light meta progression</td></tr>
+<tr><td>Original game</td><td>Mob Control by VOODOO (4.2 stars, 100M+ downloads)</td></tr>
+<tr><td>Our twist</td><td><b>Wilting flowers.</b> Every flower has a limited number of petals. Each bonus bee uses one petal. At zero petals the flower turns grey and closes for a few seconds, so the player must keep moving between flowers instead of parking under the best one.</td></tr>
+<tr><td>Theme</td><td>Bees defend their meadow from the Wasp Empress (own name, own characters, own story)</td></tr>
+<tr><td>Audience</td><td>Casual mobile players aged 8+, short sessions (1 to 3 minutes per level)</td></tr>
+<tr><td>Controls</td><td>Hold anywhere to fire, drag left and right to aim. PC: mouse, or arrow keys and Space. Release when the Queen meter is full to launch the Queen Bee.</td></tr>
+<tr><td>Camera</td><td>Fixed, behind and above the hive, portrait. It only moves for Cinemachine Impulse shakes, the march levels and the slow-motion finish shot.</td></tr>
+<tr><td>Content</td><td>15 levels (2 boss levels, 3 march levels, a night level), 5 shop upgrades, 7 wasp types, 2 special bees, 3 hive evolutions, 11 skins, 10 missions, Hard Mode</td></tr>
+<tr><td>Online feature</td><td>Daily Challenge read from the internet with UnityWebRequest (REST GET); works offline with a friendly message</td></tr>
+</table>
+
+<h3>1.1 What changed since Assignment 2</h3>
+<table>
+<tr><th>Assignment 2 plan</th><th>Finished game</th><th>Why</th></tr>
+<tr><td>5 levels, later 10</td><td>15 levels on a world map</td><td>The final brief asks for 10; extra levels add rest beats and late-game variety</td></tr>
+<tr><td>1 petal per passing bee</td><td>1 petal per <i>bonus</i> bee</td><td>Otherwise the +5 flower gave 150 bonus bees per bloom and nobody used x2</td></tr>
+<tr><td>4 upgrades</td><td>5 upgrades (added Queen Bee)</td><td>The Queen Bee booster needed its own progression</td></tr>
+<tr><td>Bees as physics objects</td><td>Bees moved by one crowd loop, drawn as picture copies on phones</td><td>Hundreds of Rigidbodies were too slow on the test phone (see the technical report)</td></tr>
+<tr><td>Custom camera shake</td><td>Cinemachine Impulse</td><td>Course topic: controllers and camera</td></tr>
+<tr><td>No online part</td><td>Online Daily Challenge</td><td>Course topic: APIs</td></tr>
+</table>
+
+<h2>2. Deconstruction of Mob Control</h2>
+<table>
+<tr><th style="width:22%">Part</th><th>Mob Control</th><th>Bloom Brigade</th></tr>
+<tr><td>Core verb</td><td>Hold to shoot runners from a cannon, slide to aim</td><td>Same verb: hold to fire bees, drag to aim the hive</td></tr>
+<tr><td>Multipliers</td><td>Gates (x2, +10) multiply runners for ever</td><td>Flowers multiply bees but <b>wilt</b> and close; golden Lucky Blooms (x4, x5, x10) appear for a few seconds</td></tr>
+<tr><td>Enemies</td><td>Enemy mob and big units run at your cannon</td><td>7 wasp types with different health, speed and damage, camps that hold position, a two-phase boss</td></tr>
+<tr><td>Goal</td><td>Destroy the enemy base</td><td>Destroy the wasp nest; some levels have two stages or a march</td></tr>
+<tr><td>Booster</td><td>Champion unit after charging</td><td>Queen Bee: charges with every bee fired, flies over thorns, smashes wasps</td></tr>
+<tr><td>Meta</td><td>Coins, cannon upgrades, cards</td><td>Honey, 5 upgrades with x1.5 costs, reward cards, skins, missions, daily gift</td></tr>
+</table>
+<h3>2.1 MDA view</h3>
+<table>
+<tr><th style="width:22%">Layer</th><th>In Bloom Brigade</th></tr>
+<tr><td>Mechanics</td><td>Fire rate, drag aim, flower multipliers with limited petals, wasp health and speed, base health, honey costs</td></tr>
+<tr><td>Dynamics</td><td>The swarm snowballs through open flowers; wilting forces the player to move; wasp waves and camps punish a thin stream; the Queen meter rewards long holds</td></tr>
+<tr><td>Aesthetics</td><td>Challenge (beat the nest in time with the hive healthy), Sensation (a huge yellow swarm, pops, shakes, confetti), Fantasy (protect the meadow), Expression (skins)</td></tr>
+</table>
+
+<h2 class="pb">3. Core loop and game flow</h2>
+<p><b>Moment-to-moment loop (every 5 to 20 seconds):</b> aim at an open flower &rarr; hold to fire &rarr; bees multiply &rarr; the swarm meets wasps &rarr; survivors hit the nest &rarr; the flower wilts &rarr; move to the next open flower.</p>
+<p><b>Level loop (1 to 3 minutes):</b> level intro hint &rarr; tap to start &rarr; play (one or two stages, or a march) &rarr; win or lose &rarr; stars and honey &rarr; reward cards (after a win) &rarr; optional mock ad for 2x honey &rarr; next level, retry or shop.</p>
+<p><b>Meta loop (whole game):</b> earn honey &rarr; buy upgrades and skins &rarr; unlock the next level &rarr; collect stars &rarr; beat the Wasp Empress &rarr; Hard Mode.</p>
+<h3>3.1 Game states (finite state machine)</h3>
+<table>
+<tr><th>State</th><th>What happens</th><th>Leaves when</th></tr>
+<tr><td>Ready</td><td>Level built, "Tap to start" shown, nothing moves</td><td>The player taps</td></tr>
+<tr><td>Playing</td><td>Cannon fires, wasps spawn, timer runs</td><td>Nest at 0 (Won), hive at 0 (Lost), Pause button</td></tr>
+<tr><td>Paused</td><td>Time stopped, pause panel open</td><td>Resume, Restart or Menu</td></tr>
+<tr><td>Won</td><td>Slow-motion finish, stars, honey, reward cards, result panel</td><td>Next, Retry, Shop or Menu</td></tr>
+<tr><td>Lost</td><td>Hive destroyed, result panel, mock ad offer</td><td>Retry, Shop or Menu</td></tr>
+</table>
+<p>One <b>GameManager</b> owns the state and raises <i>OnStateChanged</i>; every other system (spawners, HUD, audio, camera, missions, the hive Animator) listens and reacts.</p>
+
+<h2>4. Mechanics</h2>
+<table>
+<tr><th style="width:20%">Mechanic</th><th>Rule</th><th style="width:28%">Main numbers</th></tr>
+<tr><td>Hive cannon</td><td>Drag slides it on X, clamped to the lane. The model tilts toward the move. Keyboard arrows also work.</td><td>Clamp &plusmn;3.5 m (wider on 3-path levels)</td></tr>
+<tr><td>Bee stream</td><td>While held, bees leave the muzzle at the fire rate and fly up the lane. Pooled.</td><td>4 bees/s base, +0.5 per Fire rate level; speed 6 m/s</td></tr>
+<tr><td>Flowers (gates)</td><td>A bee that enters an open flower for the first time creates bonus bees. Bonus bees cannot use the same flower again.</td><td>x2, x3, +5; some flowers move</td></tr>
+<tr><td><b>Wilting (twist)</b></td><td>Each bonus bee uses 1 petal. At 0 petals the flower turns grey, shrinks and closes, then reopens full. A ring shows petals left.</td><td>x2: 20 petals, +5: 30 petals, closed 6 s; Bloom upgrade +5 petals per level</td></tr>
+<tr><td>Wasps</td><td>Fly down the lane in waves, or wait in camps. A bee that touches a wasp is removed and the wasp loses 1 health.</td><td>See section 5</td></tr>
+<tr><td>Bases</td><td>Bees that reach the nest lower its health; wasps that reach the hive lower the hive's health.</td><td>Nest 100 to 800; hive 100 + 20 per Hive health level</td></tr>
+<tr><td>Angry nest</td><td>At 50% and 25% health the nest sends an extra swarm, the second one with a tough wasp.</td><td>Once per run each</td></tr>
+<tr><td>Queen Bee</td><td>Each bee fired fills the Queen meter. When full, releasing the finger launches the Queen: a large bee with a Rigidbody that smashes through wasps and hits the nest hard.</td><td>Queen upgrade +4 per level</td></tr>
+<tr><td>Special bees</td><td>Armored Bee (survives a hit) and Bomber Bee (area blast) are unlocked from reward cards and mixed into the stream.</td><td>Up to level 5 each</td></tr>
+<tr><td>Lucky Bloom</td><td>A golden flower (x4, x5 or x10) appears for a few seconds; more often when many wasps are on the lane.</td><td>Never wilts</td></tr>
+<tr><td>Obstacles</td><td>Rocks block bees; thorn gates remove every second bee; hedges and tall grass must be cut through; hollow logs teleport bees up the lane; wind gusts push bees sideways; mushrooms bounce bees; honey pots burst into 5 bees when tapped.</td><td>Introduced one per level</td></tr>
+<tr><td>March</td><td>On march levels the hive walks up a long lane and stops at each wasp camp until it is cleared.</td><td>Levels 3, 6, 8</td></tr>
+<tr><td>Combo</td><td>Wasps knocked out in quick succession build a combo; every 10 pays bonus honey.</td><td>Mission: reach x30</td></tr>
+</table>
+
+<h2 class="pb">5. Enemies</h2>
+<p>All wasp types are <b>WaspData</b> ScriptableObjects. Camp wasps hold position until bees come near, then attack (a small state machine: Hold &rarr; Attack &rarr; Dead).</p>
+<table>
+<tr><th>Wasp</th><th>Health</th><th>Speed (m/s)</th><th>Hive damage</th><th>First level</th><th>Role</th></tr>
+<tr><td>Worker</td><td>1</td><td>2.5</td><td>5</td><td>1</td><td>Basic, trades 1 for 1 with a bee</td></tr>
+<tr><td>Guard</td><td>2</td><td>2.2</td><td>6</td><td>2</td><td>Camp defender, also summoned by the Empress</td></tr>
+<tr><td>Soldier</td><td>3</td><td>1.5</td><td>10</td><td>2</td><td>Slow tank that soaks up a thin stream</td></tr>
+<tr><td>Hornet</td><td>2</td><td>4.5</td><td>8</td><td>4</td><td>Fast diver, punishes late reactions</td></tr>
+<tr><td>Giant</td><td>30</td><td>1.0</td><td>40</td><td>5</td><td>Mini-boss; the Queen Bee is the answer</td></tr>
+<tr><td>Elite</td><td>6</td><td>1.6</td><td>15</td><td>7</td><td>Red armoured wasp in later levels</td></tr>
+<tr><td>Wasp Empress</td><td>300</td><td>0.45</td><td>100</td><td>15</td><td>Final boss: shields the nest, summons Guards, raises her own shield at 50% that only the Queen or a Bomber can break</td></tr>
+</table>
+
+<h2>6. Levels and difficulty curve</h2>
+<p>Each level is one <b>LevelData</b> asset (nest health, lane layout, waves, target time, three-star hive health, music, time of day). One Game scene builds any level from its asset. Stars: 1 for a win, 2 for winning under the target time, 3 for also keeping the hive above the listed health.</p>
+<table>
+<tr><th>#</th><th>Name</th><th>Nest</th><th>New idea</th><th>Target</th><th>3-star hive</th></tr>
+<tr><td>1</td><td>Meadow</td><td>100</td><td>Aiming and the x2 flower (tutorial pointer)</td><td>0:45</td><td>80%</td></tr>
+<tr><td>2</td><td>Garden</td><td>200</td><td>Wilting flowers, two stages</td><td>1:50</td><td>80%</td></tr>
+<tr><td>3</td><td>Orchard March</td><td>200</td><td>March: hive walks, grass, wasp camps (rest beat)</td><td>1:30</td><td>70%</td></tr>
+<tr><td>4</td><td>Greenhouse</td><td>350</td><td>Lane splits in two, thorn gate, Hornets</td><td>1:30</td><td>70%</td></tr>
+<tr><td>5</td><td>Royal Nest (boss)</td><td>600</td><td>Giant wasp, honey stream</td><td>2:00</td><td>50%</td></tr>
+<tr><td>6</td><td>Sunflower March</td><td>280</td><td>Golden x3 flowers on a long march (rest beat)</td><td>1:50</td><td>70%</td></tr>
+<tr><td>7</td><td>Windy Hill</td><td>350</td><td>Three paths, hollow log, Elite wasps, second stage</td><td>2:30</td><td>75%</td></tr>
+<tr><td>8</td><td>Thorn March</td><td>360</td><td>Thorns and five camps on a march</td><td>2:10</td><td>60%</td></tr>
+<tr><td>9</td><td>Swarm Gate</td><td>500</td><td>Huge swarms on three paths, x3 behind a thorn</td><td>1:50</td><td>60%</td></tr>
+<tr><td>10</td><td>Queen's Throne (boss)</td><td>800</td><td>Every flower moves or hides, Giants</td><td>2:30</td><td>50%</td></tr>
+<tr><td>11</td><td>Honey Rush</td><td>420</td><td>Tap golden honey pots for 5 extra bees (rest beat)</td><td>2:00</td><td>60%</td></tr>
+<tr><td>12</td><td>Breezy Fields</td><td>440</td><td>Wind gusts and a bouncy giant mushroom</td><td>2:00</td><td>60%</td></tr>
+<tr><td>13</td><td>Firefly Night</td><td>460</td><td>Night level, glowing flowers, fireflies</td><td>2:05</td><td>60%</td></tr>
+<tr><td>14</td><td>Mushroom Grove</td><td>480</td><td>Two stages combining wind, mushrooms and pots</td><td>3:10</td><td>55%</td></tr>
+<tr><td>15</td><td>Wasp Empress (boss)</td><td>700</td><td>Two-phase boss fight, nest shield</td><td>3:20</td><td>50%</td></tr>
+</table>
+<p><b>Curve:</b> every level adds one new idea. Hard levels (4, 5, 7, 9, 10) are followed by a calmer one (march levels 3, 6, 8 and Honey Rush 11) as rest beats. The two boss levels end the first and second acts. Hard Mode (unlocked after Level 15) adds +50% difficulty and +1 health to every wasp, and pays 50% more honey.</p>
+
+<h2 class="pb">7. Economy and progression</h2>
+<h3>7.1 Honey in and out</h3>
+<table>
+<tr><th>Honey in (sources)</th><th>Honey out (sinks)</th></tr>
+<tr><td>+10 for each quarter of nest health destroyed (up to 40, even on a loss)<br>+30 &times; level number for a win<br>+10 honey drop on the lane<br>Combo: bonus every 10 kills<br>Reward card: honey jar 60 + 40 &times; level<br>Mock ad: 2x this run's honey (optional, once)<br>Daily gift: 50, 75, 100, 150, 200, 250, 400 (7-day streak)<br>Missions: 100 to 600 each (10 missions)<br><b>Online Daily Challenge: +150 for winning today's level</b> (value set online)<br>Hard Mode: x1.5</td><td>Fire rate upgrade<br>Hive health upgrade<br>Bloom upgrade<br>Bee speed upgrade<br>Queen Bee upgrade<br>Bee and hive skins</td></tr>
+</table>
+<h3>7.2 Shop upgrades (UpgradeData ScriptableObjects)</h3>
+<p>Cost of the next level = base cost &times; 1.5<sup>level</sup> (rounded). Every upgrade has 10 levels.</p>
+<table>
+<tr><th>Upgrade</th><th>Each level gives</th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th><th>Lv 4</th><th>Lv 5</th><th>Lv 6</th><th>Lv 10</th><th>All 10 levels</th></tr>
+<tr><td>Fire rate</td><td>+0.5 bees/s</td><td>50</td><td>75</td><td>112</td><td>169</td><td>253</td><td>380</td><td>1922</td><td>5666</td></tr>
+<tr><td>Hive health</td><td>+20 health</td><td>40</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>1538</td><td>4533</td></tr>
+<tr><td>Bloom</td><td>+5 petals</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>456</td><td>2307</td><td>6800</td></tr>
+<tr><td>Bee speed</td><td>+0.5 m/s</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>456</td><td>2307</td><td>6800</td></tr>
+<tr><td>Queen Bee</td><td>+4 Queen power</td><td>80</td><td>120</td><td>180</td><td>270</td><td>405</td><td>608</td><td>3075</td><td>9066</td></tr>
+</table>
+<p><b>Balance check:</b> a Level 1 win pays about 70 to 80 honey, enough for the first Fire rate level. A mid-game win (Level 7) pays up to 260 (210 win bonus + 40 + 10) before combos, cards and ads, which buys one or two mid-tier upgrades. Maxing everything costs 32,865 honey, so the shop stays meaningful through all 15 levels and Hard Mode.</p>
+<h3>7.3 Evolutions and unlockables</h3>
+<table>
+<tr><th>Unlockable</th><th>How</th></tr>
+<tr><td>Hive cannon evolution (3 visible stages)</td><td>The cannon model changes at Fire rate levels 3, 6 and 9 (flowers grow around the hive, then purple flowers and a bigger hive)</td></tr>
+<tr><td>Armored Bee and Bomber Bee</td><td>Reward cards after wins</td></tr>
+<tr><td>Skins: 6 bee skins, 5 hive skins</td><td>Bought with honey in the Skins screen</td></tr>
+<tr><td>Levels 2 to 15</td><td>Win the level before</td></tr>
+<tr><td>Hard Mode</td><td>Beat the Wasp Empress (Level 15)</td></tr>
+</table>
+
+<h2>8. Screens and UI flow</h2>
+<p>Splash &rarr; Main Menu (Daily Challenge card, daily gift popup) &rarr; World map / Level Select, Shop, Skins, Missions, Settings (music and SFX volume, graphics tier and auto-detect, vibration, FPS counter, Credits). In a level: intro hint &rarr; HUD (nest bar, hive bar, timer, honey, combo, Queen meter, pause) &rarr; Pause panel &rarr; Win page with stars, reward cards and mock ad, or Lose page.</p>
+<p>All UI uses a Canvas Scaler (1080 &times; 1920 reference, match 0.5), a safe area for notched phones, TextMeshPro text, and button press and sound feedback. Every setting is saved.</p>
+<p><img src="../img/shot_menu.png" width="150" height="333"> &nbsp; <img src="../img/shot_levelselect.png" width="150" height="333"> &nbsp; <img src="../img/shot_shop.png" width="150" height="333"> &nbsp; <img src="../img/shot_play.png" width="150" height="333"></p>
+<p class="cap">Main menu with the online Daily Challenge, world map, shop and gameplay (Android build).</p>
+
+<h2 class="pb">9. Art, audio and game feel</h2>
+<p><b>Art style:</b> bright, rounded, low-poly cartoon nature (Kenney and Quaternius CC0 packs), custom bee and wasp models with big eyes, a cartoon skybox, and four times of day (morning, noon, sunset, night). One consistent palette: yellow and green for the player, red and purple for the wasps.</p>
+<p><b>Audio:</b> four music tracks by Kevin MacLeod (CC-BY 4.0) that crossfade between menu, levels and boss levels, birdsong ambience, and 13+ sound effects from Kenney (CC0), all routed through an AudioMixer with Music and SFX groups controlled by the Settings sliders.</p>
+<p><b>Juice:</b> cannon scale punch, tilt and recoil; the hive Animator (Idle, Firing, Hit, Celebrate); +N number pops; particle puffs; Cinemachine Impulse camera shake; slow-motion finish camera; nest shatter with physics chunks; sliding health bars with a damage ghost; wing flapping; screen fades; reward card flip; confetti; phone vibration.</p>
+
+<h2>10. Online feature: Daily Challenge</h2>
+<p>When the main menu opens, the game sends a REST GET request with <b>UnityWebRequest</b> to a small JSON file in the project's GitHub repository (<i>Online/daily_challenge.json</i>). The file lists which levels can be the challenge and how much bonus honey it pays. Everyone gets the same level on the same day (day number modulo the list length). Winning that level pays the bonus once per day. Because the values live online, the bonus and the level list can be changed live without a new build (like Remote Config).</p>
+<p><b>No internet:</b> the request times out after 8 seconds, the card says "You are offline. Connect to the internet for today's challenge." and the rest of the game works normally.</p>
+
+<h2>11. Course topics in the game</h2>
+<table>
+<tr><th style="width:20%">Topic (week)</th><th>How Bloom Brigade uses it</th></tr>
+<tr><td>Physics (8)</td><td>Wasps and the Queen Bee are Rigidbodies moved by linearVelocity with trigger collisions; the nest shatters into Rigidbody chunks pushed outward; bees use trigger-style zones (flowers, thorns, logs). Alternative used for the crowd: trigger-based pickups and collisions.</td></tr>
+<tr><td>Controllers and camera (9)</td><td>Responsive drag and keyboard controls; fixed camera with <b>Cinemachine Impulse</b> shake (the alternative listed in the brief).</td></tr>
+<tr><td>UI and PlayerPrefs (10)</td><td>Full screen flow, saved settings and progress (JSON file; PlayerPrefs in the web build).</td></tr>
+<tr><td>AI and FSM (11-12)</td><td>GameManager state machine for the game flow; camp wasps (Hold, Attack, Dead); the Empress boss phases (summon, shield, defeated).</td></tr>
+<tr><td>Animation (13)</td><td><b>Animator Controller</b> on the hive cannon with 4 states: Idle, Firing, Hit, Celebrate.</td></tr>
+<tr><td>ScriptableObjects (14)</td><td>GameTuning, LevelData (15), WaspData (7), UpgradeData (5), MissionData (10), SkinData (11), TimeOfDay (4), GameCatalog.</td></tr>
+<tr><td>Optimization (15)</td><td>Object pools for bees, wasps and floating text; Profiler-guided fixes (see the technical report).</td></tr>
+<tr><td>APIs (9)</td><td>Online Daily Challenge with UnityWebRequest.</td></tr>
+</table>
+
+<h2>12. Credits</h2>
+<p>Art: Kenney (nature, UI, particles, sounds, font, CC0); Quaternius Stylized Nature MegaKit (CC0); Poly Haven textures (CC0); QMS Cartoon Skybox (Unity Asset Store); bee, beehive and wasp models from Sketchfab; honey and coin icons from Flaticon. Music: Kevin MacLeod (incompetech.com, CC-BY 4.0). Birdsong: "Park ambiences" by thimras (OpenGameArt, CC0). All credits are also shown in Settings &gt; Credits in the game.</p>
+<p>AI use is declared in the AI-use log in the technical report.</p>
+</body></html>

@@ -1,0 +1,141 @@
+<html><head><meta charset="utf-8"><title>A_243420_PROJECT_REPORT</title><link rel="stylesheet" href="style.css"></head><body>
+
+<div class="cover">
+<p class="sub">CG223 Game Programming &middot; Fall 2026 &middot; BSCGD-V &middot; Semester Project</p>
+<h1>Bloom Brigade &mdash; Technical Report</h1>
+<p><b>Muhammad Aaliyan</b> &middot; Roll No 243420 &middot; Section A (F-24-A) &middot; Instructor: Muhammad Saqib Raza<br>
+GitHub: https://github.com/AaliyanGoat/BloomBrigade &middot; Unity 6.6 (6000.6.6f1), URP<br>
+Builds: Android .apk (tested on OPPO CPH2363), Windows .exe, WebGL</p>
+</div>
+
+<h2>1. Systems diagram</h2>
+<p><img src="../img/systems_diagram.png" width="560" height="360"></p>
+<p class="cap">Figure 1. How the systems talk. One GameManager state machine owns the flow; other systems listen to its events. All tunable numbers live in ScriptableObjects.</p>
+<p><b>Key design rules in the code:</b> one script per job; systems talk through C# events (OnStateChanged, OnHealthChanged, OnDamaged, OnChanged) instead of polling; references are found once in Awake/Start or set in the Inspector; nothing that spawns during play is created with Instantiate or removed with Destroy (object pools); there are no magic numbers in gameplay code.</p>
+
+<h2>2. Economy</h2>
+<table>
+<tr><th>Honey in</th><th>Amount</th><th>Honey out</th><th>Cost rule</th></tr>
+<tr><td>Nest quarter destroyed</td><td>+10 each (max 40)</td><td>Fire rate (+0.5 bees/s)</td><td>50 &times; 1.5<sup>level</sup></td></tr>
+<tr><td>Win bonus</td><td>+30 &times; level number</td><td>Hive health (+20)</td><td>40 &times; 1.5<sup>level</sup></td></tr>
+<tr><td>Honey drop on the lane</td><td>+10</td><td>Bloom (+5 petals)</td><td>60 &times; 1.5<sup>level</sup></td></tr>
+<tr><td>Combo (every 10 kills)</td><td>bonus pop</td><td>Bee speed (+0.5 m/s)</td><td>60 &times; 1.5<sup>level</sup></td></tr>
+<tr><td>Reward card: honey jar</td><td>60 + 40 &times; level</td><td>Queen Bee (+4 power)</td><td>80 &times; 1.5<sup>level</sup></td></tr>
+<tr><td>Mock rewarded ad</td><td>x2 run honey (once)</td><td>Skins (6 bee, 5 hive)</td><td>fixed prices</td></tr>
+<tr><td>Daily gift (7-day streak)</td><td>50 to 400</td><td></td><td></td></tr>
+<tr><td>Missions (10)</td><td>100 to 600</td><td></td><td></td></tr>
+<tr><td>Online Daily Challenge</td><td>+150 (set online)</td><td></td><td></td></tr>
+<tr><td>Hard Mode</td><td>x1.5 run honey</td><td></td><td></td></tr>
+</table>
+<table>
+<tr><th>Upgrade level</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>Total</th></tr>
+<tr><td>Fire rate</td><td>50</td><td>75</td><td>112</td><td>169</td><td>253</td><td>380</td><td>570</td><td>854</td><td>1281</td><td>1922</td><td>5666</td></tr>
+<tr><td>Hive health</td><td>40</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>456</td><td>683</td><td>1025</td><td>1538</td><td>4533</td></tr>
+<tr><td>Bloom</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>456</td><td>683</td><td>1025</td><td>1538</td><td>2307</td><td>6800</td></tr>
+<tr><td>Bee speed</td><td>60</td><td>90</td><td>135</td><td>202</td><td>304</td><td>456</td><td>683</td><td>1025</td><td>1538</td><td>2307</td><td>6800</td></tr>
+<tr><td>Queen Bee</td><td>80</td><td>120</td><td>180</td><td>270</td><td>405</td><td>608</td><td>911</td><td>1367</td><td>2050</td><td>3075</td><td>9066</td></tr>
+</table>
+<p>Costs come from <i>UpgradeData.CostAt(level) = RoundToInt(baseCost &times; costGrowth<sup>level</sup>)</i>. A Level 1 win (about 70 to 80 honey) buys the first Fire rate level straight away, so the shop is introduced early. Prices grow faster than run income, so a new player is always choosing which single upgrade matters most. The Hive cannon evolves at Fire rate levels 3, 6 and 9 to make spending visible.</p>
+
+<h2>3. Online feature: Daily Challenge (REST)</h2>
+<table>
+<tr><th style="width:24%">Part</th><th>Detail</th></tr>
+<tr><td>Request</td><td><i>UnityWebRequest.Get</i> to https://raw.githubusercontent.com/AaliyanGoat/BloomBrigade/main/Online/daily_challenge.json, timeout 8 s, run as a coroutine when the main menu opens (once per launch).</td></tr>
+<tr><td>Data</td><td>JSON: <i>version</i>, <i>bonusHoney</i> (150), <i>message</i>, and a list of <i>challenges</i> (level numbers). Parsed with JsonUtility into small [Serializable] classes.</td></tr>
+<tr><td>Today's level</td><td>Days since 1 Jan 2026 (UTC) modulo the list length, so every player gets the same challenge on the same day.</td></tr>
+<tr><td>Reward</td><td>GameManager calls <i>OnlineChallenge.TryClaim(level)</i> when a level is won. If it is today's level and not yet claimed today, the bonus is added and the day is saved (<i>SaveData.lastChallengeDay</i>). The win panel shows "Daily challenge +150".</td></tr>
+<tr><td>Live tuning</td><td>Changing the JSON on GitHub changes the bonus or the level list for every player without a new build.</td></tr>
+<tr><td>Errors and offline</td><td>Any network error, timeout, bad JSON or empty list sets the state to Offline. The menu card then says "You are offline. Connect to the internet for today's challenge." Nothing else depends on the network, so the whole game still works. WebGL works too because GitHub's raw server sends <i>Access-Control-Allow-Origin: *</i>.</td></tr>
+<tr><td>Tested</td><td>Before the file was uploaded the request returned 404 and the menu showed the offline message (no errors in the Console). After the upload the menu showed "Win Level 4 (Greenhouse) for +150 honey".</td></tr>
+</table>
+
+<h2>4. Course topics and where they are in the code</h2>
+<table>
+<tr><th style="width:20%">Topic</th><th>Implementation</th><th style="width:28%">Scripts</th></tr>
+<tr><td>Physics</td><td>Wasps and the Queen Bee are Rigidbodies moved with linearVelocity and trigger colliders; the nest breaks into Rigidbody chunks thrown outward. Bees use trigger-style zones checked by the crowd loop (alternative from the brief).</td><td>Wasp, QueenBee, NestShatter, BeeZone, BeeSpawner</td></tr>
+<tr><td>Controllers and camera</td><td>Drag / mouse / arrow-key aiming read in Update; fixed camera with Cinemachine Impulse shake (CinemachineImpulseSource + CinemachineExternalImpulseListener on the camera).</td><td>CannonController, PointerInput, KeyboardInput, CameraShake</td></tr>
+<tr><td>UI and saving</td><td>Full screen flow; settings and progress saved as JSON (PlayerPrefs on the web).</td><td>MenuController, SettingsScreen, SaveSystem</td></tr>
+<tr><td>AI / FSM</td><td>GameManager state machine (game flow, the brief's alternative); camp wasps hold then attack; the Empress boss changes phase at 50% health.</td><td>GameManager, Wasp, WaspSpawner, EmpressBoss</td></tr>
+<tr><td>Animation</td><td>Animator Controller <i>HiveCannon.controller</i> on the hive cannon with 4 states: Idle (loop), Firing (bool), Hit (trigger, from AnyState), Celebrate (trigger on a win). Driven by HiveAnimator.</td><td>HiveAnimator, Assets/_Game/Animation</td></tr>
+<tr><td>ScriptableObjects</td><td>Levels, wasps, upgrades, missions, skins, times of day and tuning are assets.</td><td>LevelData, WaspData, UpgradeData, ...</td></tr>
+<tr><td>Optimization</td><td>Object pools; Profiler-guided fixes (section 5).</td><td>BeeSpawner, WaspSpawner, FeedbackManager</td></tr>
+<tr><td>APIs</td><td>Online Daily Challenge.</td><td>OnlineChallenge, DailyChallengeBanner</td></tr>
+</table>
+
+<h2>5. Optimization: pooling and Profiler before / after</h2>
+<h3>5.1 Object pooling</h3>
+<p>Bees use <i>UnityEngine.Pool.ObjectPool&lt;Bee&gt;</i> (200 created at load, up to 500 alive). Wasps have one pool per WaspData, the floating "+N" numbers have a pool, and Lucky Blooms reuse three flowers. Particles use one ParticleSystem with Emit() at a point. Every pooled object resets its own state when it is returned.</p>
+<h3>5.2 Profiler fix 1 (Editor, 27-29 Nov): garbage every physics step</h3>
+<p><img src="../../profiler_level9.png" width="520" height="237"></p>
+<p class="cap">Figure 2. Profiler (CPU, Timeline) on Level 9 before the fix.</p>
+<table>
+<tr><th>Before</th><th>Cause</th><th>Fix</th><th>After</th></tr>
+<tr><td>Bee.FixedUpdate allocated about 580 bytes of garbage every frame on split-lane levels</td><td>LaneDividers.WallsFor built a new array for every bee in every physics step</td><td>Return two arrays made once and reused</td><td>0 bytes per frame; median frame 12.8 ms in the second recording</td></tr>
+</table>
+<h3>5.3 Profiler fix 2 (Android, 16-17 Dec): the swarm on a budget phone</h3>
+<p>Test phone: OPPO CPH2363 (Snapdragon 680, Adreno 610 GPU, 1080 &times; 2400, 90 Hz). Measured on release builds with the Profiler and FrameTimingManager (CPU and GPU frame times).</p>
+<table>
+<tr><th>Step</th><th>What the Profiler showed</th><th>Change</th><th>Result</th></tr>
+<tr><td>1</td><td>Each bee was 8 objects and about 10 draw calls; 150 bees = 1,200 objects = 14 FPS</td><td>Crowd system: bees lost their Rigidbody, collider and Update; one loop in BeeSpawner moves and tests every bee</td><td>CPU time for the swarm cut sharply</td></tr>
+<tr><td>2</td><td>GPU bound: hundreds of small 3D bees</td><td>Picture copies (impostors): each bee look is rendered once into a texture from the camera angle; the whole swarm is one mesh of quads, one draw. Same for wasps.</td><td>Hundreds of draws became one per type</td></tr>
+<tr><td>3</td><td>Phone ran the screen at 90 Hz</td><td>Ask for the 60 Hz display mode on phones</td><td>Steady frame pacing</td></tr>
+<tr><td>4</td><td>Full-HD+ fill cost on the Adreno 610</td><td>Lowest tier draws to a 2/3-size screen with dynamic render scale 0.75-1.0; matte ground; fewer decor plants</td><td>GPU time per frame down</td></tr>
+<tr><td colspan="4"><b>Measured on the phone, Lowest tier:</b> Level 1: <b>26.7 FPS &rarr; 58.8 FPS</b> (CPU 9.6 ms, GPU 15.4 ms). Level 14: <b>16.7 FPS &rarr; 56.7 FPS</b> (CPU 12.3 ms, GPU 16.5 ms).</td></tr>
+</table>
+<p><b>Tried and rejected (measured, no gain on this phone):</b> GPU instancing with RenderMeshInstanced (slower on the Adreno 610), runtime static batching (no fewer draws under the SRP Batcher), merging bee parts. Four graphics tiers (Lowest, Low, Medium, High) with a 10-second auto-detect benchmark pick the best tier for each phone; PC and web keep full quality.</p>
+
+<h2>6. Bug log</h2>
+<table>
+<tr><th>#</th><th>What I saw</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>1</td><td>Tapping in the Ready state no longer started the level after adding the Pause button</td><td>HUD texts were raycast targets, so every tap counted as "over UI"</td><td>Raycast Target off on every non-button HUD graphic</td></tr>
+<tr><td>2</td><td>"NEXT" read "NEHT", "2x honey" read "2H honey"</td><td>The Kenney Future font draws X like H</td><td>Kenney Future only for big titles; standard TMP font elsewhere</td></tr>
+<tr><td>3</td><td>The imported wasp was bright magenta</td><td>Materials used the Built-in Standard shader</td><td>New URP Lit materials from its textures</td></tr>
+<tr><td>4</td><td>Garbage collector spikes on split-lane levels</td><td>New array per bee per physics step (LaneDividers)</td><td>Reused arrays (section 5.2)</td></tr>
+<tr><td>5</td><td>14 FPS with 150 bees on the phone</td><td>Too many objects and draw calls per bee</td><td>Crowd loop and picture copies (section 5.3)</td></tr>
+<tr><td>6</td><td>WebGL build failed with two AAC encoding errors</td><td>Click and Tick sounds were too short to encode</td><td>Padded both clips with silence to 0.25 s (same asset IDs)</td></tr>
+<tr><td>7</td><td>Web progress was lost after reloading the page</td><td>Files in persistentDataPath did not survive a reload</td><td>Save through PlayerPrefs in the browser</td></tr>
+<tr><td>8</td><td>Web page cut off the top of the HUD</td><td>Default landscape 960 &times; 600 page</td><td>Portrait 9:16 canvas in index.html</td></tr>
+<tr><td>9</td><td>Instancing made the phone slower</td><td>Adreno 610 driver cost for instanced draws</td><td>Removed; kept picture copies</td></tr>
+</table>
+
+<h2>7. Playtest results</h2>
+<!--PLAYTEST-->
+<p class="fill">To fill in: the [ ] cells (where testers got stuck, what they said, what you changed, and Round 1). Do not leave this box in the final file.</p>
+<h3>Round 1 (early build)</h3>
+<table>
+<tr><th>Tester</th><th>Device</th><th>What they played</th><th>Where they got stuck / what they said</th><th>What I changed</th></tr>
+<tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+</table>
+<h3>Round 2 (final build, Android)</h3>
+<table>
+<tr><th>Tester</th><th>Device</th><th>What they played</th><th>Time to finish</th><th>Where they got stuck / what they said</th><th>What I changed</th></tr>
+<tr><td>Huriya</td><td>OPPO CPH2363 (Snapdragon 680)</td><td>All 15 levels</td><td>15 min</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>Sofan</td><td>Poco X3</td><td>All 15 levels</td><td>10 min</td><td>[ ]</td><td>[ ]</td></tr>
+<tr><td>Azaan</td><td>Samsung Galaxy S24 Ultra, High graphics</td><td>All 15 levels</td><td>8-9 min</td><td>[ ]</td><td>[ ]</td></tr>
+</table>
+<p><b>Play time:</b> the three testers finished all 15 levels in 8 to 15 minutes. The tester on the budget OPPO phone took 15 minutes, which just meets the brief's 15-minute minimum; players on stronger phones finished faster. Hard Mode, 3-star goals, missions and skins add replay time after the first finish.</p>
+
+<h2>8. AI-use log</h2>
+<p>Tool for every session: <b>Claude Code (Anthropic)</b>, used inside the Unity project with the Unity CLI. I checked every result in Unity or on the phone and I can explain each script.</p>
+<table>
+<tr><th style="width:11%">Date</th><th>What I asked</th><th>What I kept</th><th>What I changed</th></tr>
+<tr><td>18 Nov</td><td>Build the greybox step by step (cards M1-M7), feedback and the A3 report</td><td>GameManager FSM, pools, flower wilting, HUD and result panel</td><td>Kept the spec&#39;s petal rule (one petal per bonus bee) instead of the A2 rule</td></tr>
+<tr><td>19 Nov</td><td>Art pass, shop, save system, menus, audio mixer, A4 report</td><td>UpgradeData, SaveSystem, UI flow, mock ad</td><td>Fixed the tap-to-start bug and the font X/H problem found while testing</td></tr>
+<tr><td>27-29 Nov</td><td>Levels 6-10, march levels, Queen Bee, reward cards, missions, skins, Profiler fix</td><td>New mechanics and the garbage fix</td><td>Made Levels 6-10 harder after playing them</td></tr>
+<tr><td>10-14 Dec</td><td>Levels 11-15 and the Empress boss, battle audio, living world, lighting, world map</td><td>Levels, boss, audio layers, time of day</td><td>Toned down the wasp outline in daytime</td></tr>
+<tr><td>16-17 Dec</td><td>Android build and 60 FPS on my phone without lowering High/Medium graphics</td><td>Crowd loop, picture copies, 60 Hz mode, 4 graphics tiers</td><td>Rejected instancing and static batching after measuring them; accepted 57-59 FPS</td></tr>
+<tr><td>17-18 Dec</td><td>WebGL build for the course website</td><td>PlayerPrefs saves, padded sounds, portrait page</td><td>Checked saves survive a reload in the browser</td></tr>
+<tr><td>18 Dec</td><td>Add the missing course topics (online feature, Cinemachine, Animator) and draft the final documents</td><td>OnlineChallenge, Cinemachine Impulse shake, hive Animator, document drafts</td><td>Tested offline and online states; filled in my own playtest results</td></tr>
+</table>
+
+<h2>9. Build and submission</h2>
+<table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Android</td><td>BloomBrigade.apk, package com.muhammadaaliyan.bloombrigade, installed and played on an OPPO CPH2363 (not the development machine)</td></tr>
+<tr><td>WebGL</td><td>Gzip with decompression fallback; portrait page; saves in the browser</td></tr>
+<tr><td>Windows</td><td>Portrait 540 &times; 960 window</td></tr>
+<tr><td>Source</td><td>GitHub, Unity .gitignore, 59 commits from 18 Nov to 18 Dec 2026 (over four weeks)</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,146 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Calibri,Arial,sans-serif}
+</style></head><body>
+<svg width="1400" height="900" viewBox="0 0 1400 900" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Arial" font-size="17">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+<style>
+.core{fill:#FFE7A8;stroke:#C88A00;stroke-width:2}
+.unit{fill:#DDF3D0;stroke:#4E8F2E;stroke-width:2}
+.ui{fill:#DCE9FF;stroke:#3C6FB6;stroke-width:2}
+.data{fill:#F1E2FF;stroke:#7A4BB0;stroke-width:2}
+.fx{fill:#FFE0DA;stroke:#C04A35;stroke-width:2}
+.net{fill:#D9F6F6;stroke:#1E8C8C;stroke-width:2}
+.t{font-weight:bold;font-size:18px}
+.s{font-size:14px;fill:#444}
+line,path.l{stroke:#555;stroke-width:1.8;fill:none;marker-end:url(#a)}
+.lbl{font-size:13px;fill:#7a5a00;font-style:italic}
+</style></defs>
+<text x="700" y="34" text-anchor="middle" font-size="26" font-weight="bold" fill="#8A5200">Bloom Brigade - systems diagram</text>
+
+<!-- Data -->
+<rect class="data" x="30" y="70" width="300" height="190" rx="12"/>
+<text class="t" x="45" y="98">ScriptableObject data</text>
+<text class="s" x="45" y="124">GameCatalog (Resources)</text>
+<text class="s" x="45" y="146">GameTuning  ·  LevelData x15</text>
+<text class="s" x="45" y="168">WaspData x7  ·  UpgradeData x5</text>
+<text class="s" x="45" y="190">MissionData x10  ·  SkinData x11</text>
+<text class="s" x="45" y="212">TimeOfDay x4</text>
+<text class="s" x="45" y="240">read once at load, never copied</text>
+
+<!-- Save -->
+<rect class="core" x="30" y="300" width="300" height="150" rx="12"/>
+<text class="t" x="45" y="328">SaveSystem + PlayerStats</text>
+<text class="s" x="45" y="354">SaveData as JSON file (PC / Android)</text>
+<text class="s" x="45" y="376">PlayerPrefs (WebGL)</text>
+<text class="s" x="45" y="398">honey, upgrades, stars, skins,</text>
+<text class="s" x="45" y="420">missions, settings, daily days</text>
+
+<!-- Online -->
+<rect class="net" x="30" y="500" width="300" height="160" rx="12"/>
+<text class="t" x="45" y="528">OnlineChallenge</text>
+<text class="s" x="45" y="554">UnityWebRequest GET (8 s timeout)</text>
+<text class="s" x="45" y="576">GitHub: Online/daily_challenge.json</text>
+<text class="s" x="45" y="598">Ready / Offline states, OnChanged</text>
+<text class="s" x="45" y="620">TryClaim(level) on a win</text>
+<rect class="net" x="30" y="700" width="300" height="70" rx="12" stroke-dasharray="6 4"/>
+<text class="s" x="45" y="728">raw.githubusercontent.com</text>
+<text class="s" x="45" y="750">(internet, optional)</text>
+
+<!-- GameManager -->
+<rect class="core" x="530" y="300" width="340" height="170" rx="14"/>
+<text class="t" x="545" y="330">GameManager (FSM)</text>
+<text class="s" x="545" y="356">Ready → Playing ⇄ Paused → Won / Lost</text>
+<text class="s" x="545" y="378">event OnStateChanged(state)</text>
+<text class="s" x="545" y="400">builds level (LevelLoader, March)</text>
+<text class="s" x="545" y="422">stars, honey, unlocks, restart</text>
+<text class="s" x="545" y="444">SceneLoader: Menu ⇄ Game</text>
+
+<!-- Units -->
+<rect class="unit" x="410" y="560" width="280" height="160" rx="12"/>
+<text class="t" x="425" y="588">CannonController</text>
+<text class="s" x="425" y="612">PointerInput / KeyboardInput</text>
+<text class="t" x="425" y="642">BeeSpawner</text>
+<text class="s" x="425" y="664">ObjectPool&lt;Bee&gt;, crowd loop,</text>
+<text class="s" x="425" y="686">zone tests (flowers, thorns, log)</text>
+<text class="s" x="425" y="708">QueenLauncher → QueenBee (Rigidbody)</text>
+
+<rect class="unit" x="720" y="560" width="250" height="160" rx="12"/>
+<text class="t" x="735" y="588">WaspSpawner</text>
+<text class="s" x="735" y="612">ObjectPool&lt;Wasp&gt; per WaspData</text>
+<text class="s" x="735" y="634">waves, camps, NestRage</text>
+<text class="t" x="735" y="664">Wasp (Rigidbody)</text>
+<text class="s" x="735" y="686">EmpressBoss phases</text>
+<text class="s" x="735" y="708">BaseHealth: hive + nest</text>
+
+<rect class="unit" x="560" y="770" width="290" height="100" rx="12"/>
+<text class="t" x="575" y="798">Gates (BeeZone)</text>
+<text class="s" x="575" y="822">FlowerGate (wilting petals), ThornGate,</text>
+<text class="s" x="575" y="844">HollowLog, WindGusts, Bumper, HoneyPot</text>
+
+<!-- UI -->
+<rect class="ui" x="1050" y="70" width="320" height="230" rx="12"/>
+<text class="t" x="1065" y="98">Menu scene UI</text>
+<text class="s" x="1065" y="124">MenuController (screen switcher)</text>
+<text class="s" x="1065" y="146">LevelSelect (world map), Shop,</text>
+<text class="s" x="1065" y="168">Skins, Missions, Settings, Credits</text>
+<text class="s" x="1065" y="190">DailyGift, DailyChallengeBanner</text>
+<text class="s" x="1065" y="212">GraphicsManager (4 tiers)</text>
+<text class="s" x="1065" y="234">GraphicsBenchmark (auto-detect)</text>
+<text class="s" x="1065" y="268">Canvas Scaler 1080x1920, TMP</text>
+
+<rect class="ui" x="1050" y="340" width="320" height="190" rx="12"/>
+<text class="t" x="1065" y="368">Game scene UI</text>
+<text class="s" x="1065" y="394">HudController, HealthBar, QueenMeter</text>
+<text class="s" x="1065" y="416">ComboCounter, BossBar, BannerUI</text>
+<text class="s" x="1065" y="438">PausePanel, ResultPanel</text>
+<text class="s" x="1065" y="460">RewardCards, MockAdPanel</text>
+<text class="s" x="1065" y="482">VictoryScreen, MissionTracker</text>
+
+<!-- FX -->
+<rect class="fx" x="1050" y="570" width="320" height="250" rx="12"/>
+<text class="t" x="1065" y="598">Feedback and audio</text>
+<text class="s" x="1065" y="624">FeedbackManager (pooled +N text)</text>
+<text class="s" x="1065" y="646">CameraShake → Cinemachine Impulse</text>
+<text class="s" x="1065" y="668">HiveAnimator → Animator Controller</text>
+<text class="s" x="1065" y="690">  (Idle, Firing, Hit, Celebrate)</text>
+<text class="s" x="1065" y="712">FinishCamera, NestShatter (physics)</text>
+<text class="s" x="1065" y="734">ParticleFX, ScalePunch, Haptics</text>
+<text class="s" x="1065" y="756">AudioManager + AudioMixer,</text>
+<text class="s" x="1065" y="778">BattleAudio, SfxPlayer</text>
+<text class="s" x="1065" y="800">BeeImpostors / WaspImpostors (phones)</text>
+
+<!-- arrows -->
+<line x1="330" y1="165" x2="528" y2="330"/>
+<text class="lbl" x="380" y="230">LevelData, tuning</text>
+<line x1="870" y1="335" x2="1048" y2="230"/>
+<text class="lbl" x="905" y="300">scene load</text>
+<line x1="870" y1="400" x2="1048" y2="420"/>
+<text class="lbl" x="900" y="395">OnStateChanged</text>
+<line x1="870" y1="440" x2="1048" y2="640"/>
+<text class="lbl" x="920" y="520">events</text>
+<line x1="610" y1="470" x2="570" y2="558"/>
+<line x1="790" y1="470" x2="830" y2="558"/>
+<text class="lbl" x="700" y="520">start / reset</text>
+<line x1="690" y1="640" x2="718" y2="640"/>
+<text class="lbl" x="682" y="630">hits</text>
+<line x1="560" y1="720" x2="620" y2="768"/>
+<line x1="970" y1="680" x2="1048" y2="700"/>
+<line x1="528" y1="420" x2="332" y2="400"/>
+<text class="lbl" x="350" y="440">save results</text>
+<path class="l" d="M1048,215 L500,262 L332,340"/>
+<text class="lbl" x="700" y="230">buy / settings</text>
+<line x1="180" y1="700" x2="180" y2="662" />
+<text class="lbl" x="190" y="688">JSON</text>
+<path class="l" d="M330,600 L392,600 L392,290 L1048,180"/>
+<text class="lbl" x="300" y="482">challenge text</text>
+<line x1="528" y1="455" x2="332" y2="580"/>
+<text class="lbl" x="452" y="530">TryClaim</text>
+
+<rect x="30" y="820" width="16" height="16" class="data"/><text class="s" x="52" y="833">data</text>
+<rect x="110" y="820" width="16" height="16" class="core"/><text class="s" x="132" y="833">core</text>
+<rect x="190" y="820" width="16" height="16" class="unit"/><text class="s" x="212" y="833">gameplay</text>
+<rect x="290" y="820" width="16" height="16" class="ui"/><text class="s" x="312" y="833">UI</text>
+<rect x="350" y="820" width="16" height="16" class="fx"/><text class="s" x="372" y="833">feedback</text>
+<rect x="450" y="820" width="16" height="16" class="net"/><text class="s" x="472" y="833">online</text>
+</svg></body></html>
